@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mapa isométrico de Guadalajara en un radio de diez kilómetros desde la Catedral.">
-<title>Guadalajara · Mapa en movimiento</title>
+<title>smallgdl</title>
+<meta property="og:title" content="smallgdl">
+<meta property="og:site_name" content="smallgdl">
+<meta property="og:description" content="Atlas isométrico de Guadalajara con sus barrios, monumentos y transporte.">
 <style>{{MAP_CSS}}</style>
 <link rel="preload" as="image" href="./atlas/2723dc74ac50225d1c.webp" fetchpriority="high"></head>
 <body>
@@ -22,14 +25,14 @@
 <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
 <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="icon-plane" viewBox="0 0 24 24"><path d="m3 13 7-2 7-8 2 1-4 9 5 4-1.4 1-6-2-3 5-1-.6 1-6-6-1z"/></symbol><symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 14v6h14v-6"/></symbol><symbol id="icon-network" viewBox="0 0 24 24"><path d="M5 5h6l5 7h3M5 19l5-6 M4 4h2v2H4z M3 18h2v2H3z M18 11h2v2h-2z"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><path d="M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></symbol><symbol id="icon-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol><symbol id="icon-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="icon-carriage" viewBox="0 0 24 24"><path d="M3 5h9l2 8H5z M4 14h13l3-7h2 M7 16a2.4 2.4 0 1 1-.01 0 M16 16a2.4 2.4 0 1 1-.01 0"/></symbol></svg>
-<main class="city-view" aria-label="Guadalajara, mapa isométrico">
+<main class="city-view" aria-label="smallgdl, mapa isométrico de Guadalajara">
 <section class="scene" aria-label="Mapa de Guadalajara">
   <canvas class="canvas" id="city" aria-hidden="true"></canvas>
   <canvas class="canvas" id="vehicles" aria-hidden="true"></canvas>
   <div id="map-input" role="region" tabindex="0" aria-label="Mapa. Mueve la vista con las flechas y ajusta el zoom con más y menos."></div>
   <div id="labels" class="map-labels"></div>
   <nav class="atlas-bar" aria-label="Explorar el mapa">
-    <button type="button" id="brand-home" title="Volver al Centro">Guadalajara</button>
+    <button type="button" id="brand-home" title="Volver al Centro">smallgdl</button>
     <button type="button" data-panel="buscar" aria-controls="pane-buscar" aria-expanded="false">Buscar</button>
     <button type="button" data-panel="lugares" aria-controls="pane-lugares" aria-expanded="false">Lugares</button>
     <button type="button" data-panel="red" aria-controls="pane-red" aria-expanded="false">Transporte</button>

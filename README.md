@@ -1,4 +1,4 @@
-# Guadalajara en movimiento
+# smallgdl
 
 Atlas isométrico del área metropolitana de Guadalajara. Desde la Catedral se puede recorrer la ciudad a pie de mapa, seguir Mi Tren y Mi Macro, visitar campus y mercados, y acercarse a los cerros. El cliente dibuja la ciudad en Canvas 2D. El relieve usa WebGL 2 cuando está disponible y cuenta con una alternativa en Canvas. Los vehículos se animan en una superficie independiente.
 
