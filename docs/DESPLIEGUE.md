@@ -4,6 +4,8 @@ El visor y los recursos pueden alojarse juntos. El paquete de entrada de esta ed
 
 ## Hospedaje estático
 
+GitHub Pages sirve [smallgdl.omarcruz.dev](https://smallgdl.omarcruz.dev/) desde la raíz de la rama `gh-pages`. Para actualizar esta edición, compila con el paquete cartográfico local y copia el contenido de `dist/` a esa rama. Conserva el archivo `CNAME` con el dominio y el archivo vacío `.nojekyll`. Los cambios en la rama se publican mediante GitHub Pages.
+
 Con Node 22.13 o posterior, ejecuta `npm ci`, importa los recursos autorizados con `npm run assets:import -- /ruta/atlas` y ejecuta `npm run build`. Publica **el contenido de `dist/`**. El mapa funciona en la raíz del dominio o en un directorio que termine en `/`, por ejemplo `/mapa/`. El navegador conserva en el fragmento los enlaces a lugares. El modo estático utiliza vuelos de archivo y no solicita el feed en vivo.
 
 Sube primero los archivos con hash de `dist/atlas/` y al final `index.html`. Mantén los archivos de la versión anterior mientras haya usuarios con la página abierta. Sirve el HTML con `Cache-Control: no-cache` y los archivos versionados con `public, max-age=31536000, immutable`. Los archivos `.bin` son `application/octet-stream`. El cliente descomprime los manifiestos y el relieve; conserva sus bytes al enviarlos. Verifica que una petición a un recurso inexistente responda 404.

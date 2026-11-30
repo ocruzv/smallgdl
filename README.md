@@ -2,7 +2,7 @@
 
 Atlas isométrico del área metropolitana de Guadalajara. Desde la Catedral se puede recorrer la ciudad a pie de mapa, seguir Mi Tren y Mi Macro, visitar campus y mercados, y acercarse a los cerros. El cliente dibuja la ciudad en Canvas 2D. El relieve usa WebGL 2 cuando está disponible y cuenta con una alternativa en Canvas. Los vehículos se animan en una superficie independiente.
 
-[Explorar el mapa de Guadalajara](https://guadalajara-en-movimiento.im-3704.chatgpt.site/)
+[Explorar el mapa de Guadalajara](https://smallgdl.omarcruz.dev/)
 
 ## Correr el proyecto
 
@@ -52,4 +52,4 @@ El punto de entrada es `src/boot.js`. El ensamblado genera un solo JavaScript pa
 
 `npm run build` genera `dist/` para un servidor estático. Para vuelos en vivo hay una variante con Node. Ambas sirven desde un dominio propio. [Guía de despliegue](docs/DESPLIEGUE.md)
 
-El código original se distribuye bajo [MIT](LICENSE). Los datos, las tipografías y el arte tienen condiciones independientes. El paquete cartográfico completo se mantiene fuera del repositorio público. Entre las fuentes que requieren revisión para redistribuirlo están los horarios y trazados adaptados del GTFS de Nodo Central, el vuelo de Zapopan y los límites de colonias. [Fuentes y condiciones por recurso](docs/FUENTES.md)
+El código original se distribuye bajo [MIT](LICENSE). La edición pública de smallgdl es recreativa y sin fines comerciales. La rama `gh-pages` contiene el visor compilado y los archivos que carga el navegador. Los datos, las tipografías y las ilustraciones conservan sus propias condiciones. [Fuentes y condiciones por recurso](docs/FUENTES.md)
