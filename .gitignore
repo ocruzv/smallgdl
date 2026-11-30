@@ -1,0 +1,7 @@
+node_modules/
+.atlas/
+dist/
+.env*
+*.zip
+.DS_Store
+/guadalajara-isometrica.html

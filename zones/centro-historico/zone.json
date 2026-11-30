@@ -1,0 +1,37 @@
+{
+  "id": "centro-historico",
+  "name": "Centro Histórico",
+  "order": 70,
+  "places": [
+    {
+      "id": "cathedral",
+      "label": "Catedral de Guadalajara",
+      "builtin": true
+    },
+    {
+      "id": "theatre",
+      "label": "Teatro Degollado",
+      "builtin": true
+    },
+    {
+      "id": "government",
+      "label": "Palacio de Gobierno",
+      "builtin": true
+    },
+    {
+      "id": "cityHall",
+      "label": "Palacio Municipal",
+      "builtin": true
+    },
+    {
+      "id": "cabanas",
+      "label": "Hospicio Cabañas",
+      "builtin": true
+    },
+    {
+      "id": "market",
+      "label": "Mercado Libertad",
+      "builtin": true
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+import { build } from "esbuild";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { mkdir, readFile } from "node:fs/promises";
+import { root, outputDir, assetsDir, zonesDir } from "./paths.mjs";
+import { applyZones, placeOptions, readZones, zoneCredits } from "./zones.mjs";
+import { digest, lock, atomicFile, visitPack } from "./assets.mjs";
+
+// Keep resource URLs relative to the document so the very same export runs under / or /mapa/.
+const readAtlasJSON = (data) =>
+  JSON.parse(gunzipSync(data), (_key, value) =>
+    typeof value === "string" && value.startsWith("/atlas/") ? "." + value : value,
+  );
+
+export async function buildAtlas({
+  output = outputDir,
+  source = assetsDir,
+  zones = zonesDir,
+  liveFlights = false,
+} = {}) {
+  const collections = await readZones(zones);
+  const target = join(output, "atlas");
+  await mkdir(target, { recursive: true });
+  const compiled = await build({
+    entryPoints: [join(root, "src/boot.js")],
+    bundle: true,
+    format: "iife",
+    target: "es2022",
+    write: false,
+    minify: true,
+    legalComments: "none",
+    logLevel: "silent",
+  });
+  const original = new Map();
+  await visitPack(source, async (name, data) => {
+    if (name === lock.scene || name === lock.art) original.set(name, readAtlasJSON(data));
+    else if (resolve(source) !== resolve(target)) await atomicFile(join(target, name), data);
+  });
+  async function emit(prefix, ext, data) {
+    const name = prefix + digest(data).slice(0, 18) + ext;
+    await atomicFile(join(target, name), data);
+    return "./atlas/" + name;
+  }
+  const scene = original.get(lock.scene),
+    art = original.get(lock.art),
+    artwork = new Map();
+  for (const z of collections) {
+    const images = z.places.filter((p) => p.art).map((p) => [p.id, p.art]);
+    for (const p of z.places)
+      if (p.art?.thumbnail) images.push(["udg-mini-" + p.id, { file: p.art.thumbnail }]);
+    if (z.ground) images.push(["zone-ground-" + z.id, z.ground]);
+    for (const [key, asset] of images) {
+      const data = await readFile(join(zones, z.id, asset.file));
+      artwork.set(key, await emit("", "." + asset.file.split(".").at(-1), data));
+    }
+  }
+  applyZones(collections, scene, art.metro, artwork);
+  const pack = (object) => gzipSync(JSON.stringify(object), { level: 7 });
+  const config = {
+    scene: await emit("scene-data-", ".bin", pack(scene)),
+    art: await emit("art-inputs-", ".bin", pack(art)),
+    liveFlights,
+  };
+  const entry = await emit("mapa-", ".js", compiled.outputFiles[0].contents);
+  const html = await readFile(join(root, "src/ui/index.html"), "utf8");
+  const css = await readFile(join(root, "src/ui/map.css"), "utf8");
+  const replacements = {
+    MAP_CSS: css.trim(),
+    PLACE_OPTIONS: placeOptions(collections),
+    ZONE_CREDITS: zoneCredits(collections),
+    CONFIG: JSON.stringify(config),
+    ENTRY: entry,
+  };
+  const shell = html.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {
+    if (!Object.hasOwn(replacements, key)) throw Error("Marcador desconocido " + key);
+    return replacements[key];
+  });
+  await atomicFile(join(output, "index.html"), shell);
+  return { shell, config, entry, places: collections.reduce((n, z) => n + z.places.length, 0) };
+}
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const { places } = await buildAtlas({ liveFlights: process.argv.includes("--live-flights") });
+  console.log("Atlas listo: " + places + " lugares en " + outputDir);
+}

@@ -1,0 +1,21 @@
+{
+  "id": "cerro-del-tesoro",
+  "name": "Cerro del Tesoro",
+  "order": 160,
+  "places": [
+    {
+      "id": "martires",
+      "label": "Santuario de los Mártires de Cristo Rey",
+      "base": "martires",
+      "name": "Santuario de los Mártires de Cristo Rey",
+      "zone": "Cerro del Tesoro",
+      "kind": "Templo",
+      "note": "Las tres cubiertas escalonadas resguardan el vitral de Fray Gabriel Chávez de la Mora.",
+      "alias": "Santuario Mártires | Santuario de los Mártires | Santuario de los Mártires Mexicanos",
+      "coordinates": [
+        -103.406002047,
+        20.614974255
+      ]
+    }
+  ]
+}

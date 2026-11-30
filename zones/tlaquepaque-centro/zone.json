@@ -1,0 +1,31 @@
+{
+  "id": "tlaquepaque-centro",
+  "name": "Tlaquepaque Centro",
+  "order": 120,
+  "places": [
+    {
+      "id": "parian",
+      "label": "El Parián",
+      "base": "parian",
+      "name": "El Parián",
+      "zone": "Tlaquepaque Centro",
+      "note": "Una corona de portales rodea el patio y el quiosco.",
+      "coordinates": [
+        -103.311060738,
+        20.638836374
+      ]
+    },
+    {
+      "id": "soledad",
+      "label": "Santuario de Nuestra Señora de la Soledad",
+      "base": "soledad",
+      "name": "Santuario de Nuestra Señora de la Soledad",
+      "zone": "Tlaquepaque Centro",
+      "note": "El santuario se encuentra junto al Jardín Hidalgo.",
+      "coordinates": [
+        -103.312538829,
+        20.639659046
+      ]
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mapa isométrico de Guadalajara en un radio de diez kilómetros desde la Catedral.">
+<title>Guadalajara · Mapa en movimiento</title>
+<style>{{MAP_CSS}}</style>
+<link rel="preload" as="image" href="./atlas/2723dc74ac50225d1c.webp" fetchpriority="high"></head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="icon-atlas" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5"/></symbol>
+<symbol id="icon-bus" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14 M8 18v3m8-3v3 M8.5 14.5h.01m7 0h.01"/></symbol>
+<symbol id="icon-campus" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5-10-5Zm4 3v5c4 3 8 3 12 0v-5m3-2v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol><symbol id="icon-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+<symbol id="icon-church" viewBox="0 0 24 24"><path d="M4 21V11l3-4 3 4v2l2-2 2 2v-2l3-4 3 4v10H4Zm8-10V4m-2 2h4m-4 15v-3a2 2 0 1 1 4 0v3"/></symbol>
+<symbol id="icon-market" viewBox="0 0 24 24"><path d="M3 10h18l-2-5H5l-2 5Zm1 0v10h16V10 M8 20v-5h8v5M8 10l1-5m7 5-1-5"/></symbol>
+<symbol id="icon-cabanas" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7H3Zm2 2v6m5-6v6m4-6v6m5-6v6M3 21h18"/></symbol>
+<symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="icon-fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2.4"/></symbol>
+<symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+<symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="icon-plane" viewBox="0 0 24 24"><path d="m3 13 7-2 7-8 2 1-4 9 5 4-1.4 1-6-2-3 5-1-.6 1-6-6-1z"/></symbol><symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M5 14v6h14v-6"/></symbol><symbol id="icon-network" viewBox="0 0 24 24"><path d="M5 5h6l5 7h3M5 19l5-6 M4 4h2v2H4z M3 18h2v2H3z M18 11h2v2h-2z"/></symbol><symbol id="icon-search" viewBox="0 0 24 24"><path d="M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></symbol><symbol id="icon-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol><symbol id="icon-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol><symbol id="icon-carriage" viewBox="0 0 24 24"><path d="M3 5h9l2 8H5z M4 14h13l3-7h2 M7 16a2.4 2.4 0 1 1-.01 0 M16 16a2.4 2.4 0 1 1-.01 0"/></symbol></svg>
+<main class="city-view" aria-label="Guadalajara, mapa isométrico">
+<section class="scene" aria-label="Mapa de Guadalajara">
+  <canvas class="canvas" id="city" aria-hidden="true"></canvas>
+  <canvas class="canvas" id="vehicles" aria-hidden="true"></canvas>
+  <div id="map-input" role="region" tabindex="0" aria-label="Mapa. Mueve la vista con las flechas y ajusta el zoom con más y menos."></div>
+  <div id="labels" class="map-labels"></div>
+  <nav class="atlas-bar" aria-label="Explorar el mapa">
+    <button type="button" id="brand-home" title="Volver al Centro">Guadalajara</button>
+    <button type="button" data-panel="buscar" aria-controls="pane-buscar" aria-expanded="false">Buscar</button>
+    <button type="button" data-panel="lugares" aria-controls="pane-lugares" aria-expanded="false">Lugares</button>
+    <button type="button" data-panel="red" aria-controls="pane-red" aria-expanded="false">Transporte</button>
+    <button type="button" data-panel="capas" aria-controls="pane-capas" aria-expanded="false">Capas</button>
+  </nav>
+  <section class="atlas-pane" id="pane-buscar" hidden aria-label="Buscar en Guadalajara">
+    <div class="find-field"><svg class="icon" aria-hidden="true"><use href="#icon-search"/></svg><input type="search" id="find-place" placeholder="Lugar, barrio o estación…" autocomplete="off" aria-label="Buscar lugar, barrio o estación"></div>
+    <ul id="find-results" class="at-list"></ul>
+  </section>
+  <section class="atlas-pane" id="pane-lugares" hidden aria-label="Lugares">
+    <div class="neighborhood-pair" role="group" aria-label="Barrios ilustrados"><button class="neighborhood-card" type="button" aria-label="Explorar Santa Tere" aria-pressed="false" data-place="santa-tere"><img src="./atlas/b8c73e2fc929a4f71f.webp" alt=""><span>Santa Tere</span></button><button class="neighborhood-card" type="button" aria-label="Explorar Chapalita" aria-pressed="false" data-place="chapalita"><img src="./atlas/23f2d25845f61f2d50.webp" alt=""><span>Chapalita</span></button><button class="neighborhood-card" type="button" aria-label="Explorar El Sauz" aria-pressed="false" data-place="el-sauz"><img src="./atlas/bb13b18d8c6849509a.webp" alt=""><span>El Sauz</span></button><button class="neighborhood-card" type="button" aria-label="Explorar Americana" aria-pressed="false" data-place="americana"><img src="./atlas/8b80f7b79929b655ae.webp" alt=""><span>Americana</span></button><button class="neighborhood-card" type="button" aria-label="Explorar Las Nueve Esquinas" aria-pressed="false" data-place="nueve-esquinas"><img src="./atlas/8fa339e5694188e6c4.webp" alt=""><span>Las Nueve Esquinas</span></button><button class="neighborhood-card" type="button" aria-label="Explorar Analco" aria-pressed="false" data-place="analco"><img src="./atlas/8cf0b9c7f099e699cb.webp" alt=""><span>Analco</span></button><button class="neighborhood-card" type="button" aria-label="Explorar Tlaquepaque Centro" aria-pressed="false" data-place="tlaquepaque-centro"><img src="./atlas/25326988048d0a0fb5.webp" alt=""><span>Tlaquepaque Centro</span></button></div>
+    <div class="place-field"><label for="place-picker">Ir a un lugar</label><select id="place-picker"><option value="">Elige un lugar…</option>{{PLACE_OPTIONS}}</select></div>
+    <button class="pane-action" type="button" id="plaza-view"><svg class="icon"><use href="#icon-pin"/></svg>Plaza de la Liberación</button>
+    <button class="pane-action" type="button" id="carriage-view"><svg class="icon"><use href="#icon-carriage"/></svg>Seguir una calandria</button>
+    <button class="pane-action" type="button" id="tour-start"><svg class="icon"><use href="#icon-play"/></svg>Modo TV · Paseo por la ciudad</button><button type="button" id="share-view" class="pane-action"><svg class="icon" aria-hidden="true"><use href="#icon-share"/></svg>Compartir esta vista</button><input id="share-fallback" type="text" aria-label="Enlace a la vista" hidden readonly>
+    <button class="pane-action" type="button" id="region-fit"><svg class="icon"><use href="#icon-fit"/></svg>Ver los 10 km</button>
+  </section>
+  <section class="atlas-pane" id="pane-red" hidden aria-label="Red de transporte">
+    <button class="pane-action network-fit" id="network-fit" type="button"><svg class="icon"><use href="#icon-network"/></svg>Ver la red completa</button>
+    <button type="button" id="boarding-view" class="pane-action"><svg class="icon" aria-hidden="true"><use href="#icon-bus"/></svg>Ver subir y bajar pasajeros</button><div id="transit-list"></div><div class="sky-controls"><button type="button" id="sky-view" class="pane-action"><svg class="icon" aria-hidden="true"><use href="#icon-plane"/></svg>Cielo de Guadalajara</button><button type="button" id="air-follow" class="pane-action"><svg class="icon" aria-hidden="true"><use href="#icon-plane"/></svg>Seguir un vuelo</button><small id="air-status"></small><div class="air-pick"><select id="air-mode" aria-label="Fuente de vuelos"><option value="live">En vivo</option><option value="archive">Vuelos grabados</option></select><button type="button" id="air-next">Otro vuelo</button></div></div><div class="place-field"><label for="station-picker">Ir a una estación</label><select id="station-picker"><option value="">Elegir estación…</option></select></div>
+  </section>
+  <section class="atlas-pane" id="pane-capas" hidden aria-label="Capas">
+    <button type="button" class="layer-switch" id="names" aria-controls="labels" aria-pressed="true">Nombres del mapa</button>
+    <button type="button" class="layer-switch" id="stop-layer" aria-pressed="true">Paradas y estaciones</button>
+    <button type="button" class="layer-switch" id="ped-layer" aria-pressed="true">Peatones y ciclistas</button>
+    <button type="button" class="layer-switch" id="weather-layer" aria-pressed="false">Tiempo de Guadalajara</button><small id="weather-status" style="margin:2px 6px 6px;color:#5b6257;font:12px DM Sans,sans-serif" hidden></small><button type="button" class="layer-switch" id="plane-layer" aria-pressed="true">Aviones</button><button type="button" class="layer-switch" id="car-layer" aria-pressed="true">Autos</button>
+    <details id="traffic-panel">
+  <summary aria-label="Opciones de tráfico"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M2 14h4l5-8h7" stroke="#bd774f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="m6 14 3-4.8" stroke="#a24639" stroke-width="3" stroke-linecap="round"/></svg><span>Tráfico<small id="traffic-label">Ejemplo</small></span></summary>
+  <div class="traffic-pop">
+    <label for="traffic-mode">Tráfico de Guadalajara</label>
+    <select id="traffic-mode"><option value="demo">Ejemplo del Centro</option><option value="live">En vivo con TomTom</option><option value="off">Ocultar tráfico</option></select>
+    <form id="traffic-connect" hidden autocomplete="off">
+      <label for="traffic-key">Clave de TomTom Traffic API</label>
+      <input id="traffic-key" type="password" autocomplete="off" spellcheck="false" required>
+      <button type="submit">Conectar</button>
+    </form>
+    <p id="traffic-status" role="status"></p>
+    <ul id="traffic-reports" aria-label="Tramos con tráfico"></ul>
+    <p id="traffic-credit" hidden>© TomTom · Consulta cada 2 min</p>
+  </div>
+</details>
+  </section>
+  <small id="sky-badge" hidden></small><div class="map-tools" aria-label="Controles de vista">
+    <button type="button" id="zoom-in" aria-label="Acercar" title="Acercar"><svg class="icon"><use href="#icon-plus"/></svg></button>
+    <button type="button" id="zoom-out" aria-label="Alejar" title="Alejar"><svg class="icon"><use href="#icon-minus"/></svg></button>
+    <button type="button" id="fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg class="icon"><use href="#icon-full"/></svg></button>
+    <button type="button" id="fit" aria-label="Vista inicial" title="Vista inicial"><svg class="icon"><use href="#icon-fit"/></svg></button>
+    <div class="compass" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17.5" stroke="#c0bc9f" fill="none"/><g transform="rotate(-55 24 24)"><path d="m24 11 4.5 16-4.5-3-4.5 3z" fill="#345242"/><path d="m24 36-4.5-9 4.5-3 4.5 3z" fill="#a39d80"/></g><text x="5" y="15" fill="#345242" font-family="DM Sans, sans-serif" font-size="8" font-weight="700">N</text></svg></div>
+  </div>
+  <div id="map-tip" class="map-tip" role="status" hidden></div>
+  <div class="sim-controls" aria-label="Movimiento del mapa">
+    <button type="button" id="play" title="Pausar"><svg class="icon" aria-hidden="true"><use href="#icon-pause"/></svg><span class="sr-only">Pausar</span></button>
+    <button type="button" id="speed" title="Cambiar velocidad" aria-label="Velocidad 1×. Pulsa para cambiar">1×</button>
+    <div id="tour-controls" hidden><span id="tour-count"></span><button id="tour-next" type="button" title="Siguiente parada" aria-label="Siguiente parada"><svg class="icon"><use href="#icon-chevron"/></svg></button><button id="tour-end" type="button" title="Terminar paseo" aria-label="Terminar paseo"><svg class="icon"><use href="#icon-x"/></svg></button></div>
+  </div>
+  <div class="map-locator">
+    <button id="minimap" type="button" aria-label="Minimapa. Haz clic para mover la vista o pulsa Intro para ver los 10 km." title="Minimapa"><canvas width="300" height="188" aria-hidden="true"></canvas></button>
+    <div class="locator-foot"><span id="traffic-attribution" hidden>Tráfico © <a href="https://www.tomtom.com/">TomTom</a></span><div class="scale" aria-hidden="true"><span id="scale-bar"></span><span id="scale-value">100 m</span></div><button type="button" id="credit-toggle" aria-controls="pane-creditos" aria-expanded="false">© OSM · Créditos</button></div>
+  </div>
+  <section id="pane-creditos" class="atlas-pane credits-pane" aria-label="Créditos" hidden><div class="credit-title"><h2>Créditos</h2><button type="button" id="credits-close" aria-label="Cerrar créditos"><svg class="icon"><use href="#icon-x"/></svg></button></div><p>Los recorridos, las estaciones y los tiempos de paso de Mi Tren y Mi Macro proceden del <a href="https://nodocentral.org/">GTFS de Nodo Central</a> (versión 100, <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>). La posición de cada unidad se simula a partir de los tiempos de paso. Las alturas y los apoyos de los viaductos son ilustrativos. Las líneas punteadas indican túneles. Consulta <a href="https://www.siteur.gob.mx/index.php/sistemas-de-transporte/mi-macro-aeropuerto">SITEUR</a> para el servicio. Fuera de los 10 km ilustrados, la red continúa sobre una vista Sentinel‑2 del 31 de enero de 2025.</p><p>Los recintos, andenes, accesos, canchas y senderos usan <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con el <a href="https://download.openstreetmap.fr/extracts/north-america/mexico/">extracto de Jalisco</a>, y Overture Maps. Las cubiertas y fachadas son interpretaciones isométricas. Las paradas sin huella levantada se representan con un módulo ilustrativo situado en la coordenada del GTFS. La textura de La Perla y del Parque Metropolitano procede del vuelo municipal de Zapopan de 2023. La referencia para el volumen elevado de la L3 es el <a href="https://amf.org.mx/wp-content/uploads/2026/02/Ing.-Gomez-Parra.pdf">proyecto presentado por la SCT a la AMF</a>. Directorios de referencia de <a href="https://comudezapopan.gob.mx/unidades/">COMUDE Zapopan</a> y <a href="https://laperla.com.mx/proyecto/">La Perla</a>.</p><p>Los límites de colonias provienen del <a href="https://iieg.gob.mx/ns/?page_id=881">IIEG de Jalisco</a>. Las escenas ilustradas se apoyan en la <a href="https://tequiero.guadalajara.gob.mx/planea-tu-viaje/explora/guia-de-barrios">guía de barrios de Guadalajara</a>. Las personas y puertas siguen el tiempo de parada de cada unidad. Al observar el ascenso y descenso, la cubierta se muestra en corte para dejar a la vista el andén. Los vuelos comerciales utilizan posiciones de <a href="https://www.adsb.lol/docs/open-data/api/">adsb.lol</a>. El archivo conserva las observaciones del <a href="https://github.com/adsblol/globe_history_2026/releases/tag/v2026.11.26-planes-readsb-prod-0">26 de noviembre</a> y lecturas públicas del 27 de noviembre de 2026, bajo <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. La altura dibujada está comprimida. La capa opcional de tiempo utiliza condiciones de modelos meteorológicos de <a href="https://open-meteo.com/en/docs">Open-Meteo</a> con licencia CC BY 4.0. El mosaico regional usa nueve escenas <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Copernicus Sentinel-2</a> y relleno de <a href="https://earthdata.nasa.gov/eosdis/science-system-description/eosdis-components/gibs">NASA GIBS</a>, MODIS Terra del 31 de enero de 2025.</p><p>Las huellas deportivas, puentes y portales siguen geometrías de OpenStreetMap. Las alturas son ilustrativas. Referencias del <a href="https://tequiero.guadalajara.gob.mx/lugares/estadio-panamericano-charros-de-jalisco">estadio de los Charros</a>, <a href="https://www.codejalisco.gob.mx/polideportivos/avila-camacho">la Arena Astros</a>, <a href="https://arquitecturapanamericana.com/puente-matute-remus/">el proyecto del Matute Remus</a> y <a href="https://www.udg.mx/index.php/noticia/revelan-los-pasos-desnivel-mas-peligrosos-por-inundacion-en-el-amg">los pasos a desnivel documentados por la UdeG</a>.</p><p>Los campus y recintos de la UdeG siguen las huellas de OpenStreetMap y Overture Maps, con cubiertas interpretadas a partir de fotografías aéreas. Referencias del <a href="https://www.udg.mx/centros-universitarios/cucea">CUCEA</a>, <a href="https://www.udg.mx/node/60099">CUCEI</a>, <a href="https://www.udg.mx/centros-universitarios">directorio universitario</a>, <a href="https://www.auditorio-telmex.com/contacto.php">Auditorio Telmex</a>, <a href="https://www.conjuntosantander.com/">Conjunto Santander</a> y <a href="https://www.teatrodiana.com/guia_produccion/PDFs/TeatroDianaGeneral.pdf">Teatro Diana</a>.</p><p>Referencias cartográficas y arquitectónicas del <a href="https://politecnica.sems.udg.mx/node/379">directorio del SEMS</a>, <a href="https://zooguadalajara.com.mx/">Zoológico Guadalajara</a>, <a href="https://tequiero.guadalajara.gob.mx/lugares/arcos-del-milenio">Arcos del Milenio</a>, <a href="https://tequiero.guadalajara.gob.mx/lugares/mercado-de-abastos-guadalajara">Mercado de Abastos</a> y el <a href="https://www.zapopan.gob.mx/wp-content/uploads/2025/10/CO_1172_2025.pdf">plano municipal de Ciudad del Sol</a>. El corredor de Lázaro Cárdenas sigue ambos sentidos de la calzada en Overture Maps.</p><p>Relieve del <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">INEGI vía Mapzen Terrain Tiles</a>. Las alturas de las antenas del Cerro del Cuatro son ilustrativas. La forma y las escaleras de la Pirámide del Sol toman como referencia las <a href="https://drondeando.com/2019/piramide-del-sol-en-zapopan/">vistas del monumento</a>. Para la caballada de <a href="https://tequiero.guadalajara.gob.mx/lugares/glorieta-de-la-estampida">La Estampida</a> se consultó Turismo Guadalajara.</p><p>Planos y referencias de la <a href="https://contenidos.uag.mx/pdfs/Mapa_CU.pdf">UAG</a>, el <a href="https://www.iteso.mx/mapas-iteso">ITESO</a>, la <a href="https://www.up.edu.mx/campus-guadalajara/">Universidad Panamericana</a> y el <a href="https://tec.mx/es/guadalajara">Tec de Monterrey</a>.</p><p>Imagen de la periferia y de las laderas: Copernicus Sentinel-2 (2026), <a href="https://www.inegi.org.mx/servicios/wsinfogeo/default.html">ortofotos INEGI</a>, Catastro de Guadalajara / IIEG (2017) y Gobierno de Zapopan (2023).</p><div class="map-sources-credit">© <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> · <a href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft</a> · <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> · Recorrido y paradas de <a href="https://nodocentral.org/#recursos">Nodo Central</a></div><p>El mapa abarca un radio de 10 km desde la Catedral. La ampliación usa 756,224 huellas de edificios y 92,229 segmentos de calles de <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> (noviembre de 2026). Las azoteas y el suelo combinan la ortofoto del IIEG con el <a href="https://mapa.zapopan.gob.mx/mapa_urbano/">vuelo de dron de Zapopan de 2023 (Geomática de Zapopan)</a>. El fondo continúa con Sentinel‑2 fuera de esas coberturas. Las alturas proceden de registros de edificios y de Open Buildings 2.5D donde hay datos. Las restantes son aproximadas. La hidrografía y los usos de suelo proceden de Overture Maps. El sombreado de relieve usa el Modelo Digital de Elevación de México del INEGI, distribuido por <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>.</p><p>Americana, Analco, Las Nueve Esquinas, Tlaquepaque Centro, Santa Tere, Chapalita y El Sauz tienen láminas ilustradas sobre las huellas y calles cartografiadas. Los acabados, las fachadas y la actividad cotidiana son interpretaciones. En el panorama, los monumentos principales se agrandan para que sirvan de referencia. Referencias locales del <a href="https://tequiero.guadalajara.gob.mx/lugares/mercado-santa-tere">Mercado Santa Tere</a>, del <a href="https://www.zapopan.gob.mx/v3/noticias/inauguran-exposicion-jardin-del-arte-en-galeria-piso-5">Jardín del Arte de Chapalita</a> y de la <a href="https://guadalajara.gob.mx/noticia/arranca-vero-delgadillo-mejora-de-iluminacion-en-unidades-habitacionales-se-invertiran-30-mdp">unidad habitacional El Sauz</a>.</p><p>Para la transición entre escalas tomamos como referencia el <a href="https://smallsf.com/about#drawing" title="Observación de zoom en navegador · REA ev_10a3ffa5bf7975c873455de61432f568122a2151360e3cdb1f9ac910f27c7ce6">proceso de ilustración de Small SF</a>. Las láminas de Guadalajara se construyeron a partir de su propia cartografía.</p><p>Los autos siguen calles transitables de la red cartográfica. Las calandrias eléctricas recorren circuitos ilustrativos por el entorno de avenida Hidalgo. Los tres tipos de vehículos comparten el reloj y los controles del mapa. Referencias de <a href="https://tequiero.guadalajara.gob.mx/planea-tu-viaje/explora/guia-de-barrios">Turismo Guadalajara</a>, el <a href="https://www.zapopan.gob.mx/soy-turista/lugares-turisticos/">Municipio de Zapopan</a>, <a href="https://secturjal.jalisco.gob.mx/nuestro-estado/fascinate-con-los-pueblos-magicos-de-jalisco">Turismo de Jalisco</a> y el <a href="https://www.youtube.com/watch?v=j9Ahf9MUSSE">modelo de calandria del Ayuntamiento</a>.</p><p>El Santuario de los Mártires de Cristo Rey en el Cerro del Tesoro usa la <a href="https://www.openstreetmap.org/way/597443554">huella del templo en OpenStreetMap</a>. Las cubiertas y el vitral se ilustraron a partir de la <a href="https://www.santuariodelosmartiresmexicanos.com/images-tour">galería del Santuario</a> y su <a href="https://www.santuariodelosmartiresmexicanos.com/history">historia arquitectónica</a>. La textura ilustrada de la ladera sigue la vegetación de Sentinel‑2, el relieve y el perímetro cartografiado del recinto.</p>
+        <p>Las azoteas y los patios parten de un recorte de la <a href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/ortofoto-historica-del-municipio-de-guadalajara-2017">ortofoto de Guadalajara de 2017</a> de Catastro del Estado de Jalisco, preparada por el IIEG, con proyección y color adaptados para esta vista (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Contiene datos modificados de <a href="https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2">Copernicus Sentinel‑2</a> del 31 de enero y del 2 de marzo de 2025, utilizados para el color general. En el Parque Morelos se estimaron las copas de los árboles con la fotografía aérea y las bandas roja e infrarroja del satélite.</p>
+        <p>Los monumentos son interpretaciones ilustradas a partir de fotografías y planos. Las fachadas comunes, las especies de árboles y los peatones son ilustrativos. Los camiones siguen el trazo del GTFS y pasan bajo la Plaza Tapatía. Su posición y sus tiempos son simulados.</p>
+        <p>Contornos de edificios de <a href="https://docs.overturemaps.org/guides/buildings/">Overture Maps</a>, incluidos datos de <a href="https://sites.research.google/gr/open-buildings/">Google Open Buildings</a>. Alturas registradas en OpenStreetMap y estimaciones satelitales de <a href="https://sites.research.google/gr/open-buildings/temporal/">Open Buildings 2.5D (2023)</a>, con volúmenes ilustrativos donde faltan mediciones o estimaciones. Los monumentos tienen un relieve acentuado para que se distingan a distancia.</p>
+        <p>Referencias de <a href="https://commons.wikimedia.org/wiki/File:Catedral_de_Guadalajara_(septiembre_de_2023).jpg">la Catedral</a>, <a href="https://commons.wikimedia.org/wiki/File:Teatro_Degollado,_2025.jpg">el Teatro Degollado</a>, <a href="https://commons.wikimedia.org/wiki/File:Hospicio_Cabañas_(septiembre_de_2023).jpg">el Hospicio Cabañas</a>, <a href="https://commons.wikimedia.org/wiki/File:Plaza_de_la_Liberación_en_febrero_de_2026.jpg">la Plaza de la Liberación</a>, <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Gobierno_de_Jalisco_1.jpg">el Palacio de Gobierno</a> y <a href="https://commons.wikimedia.org/wiki/File:Palacio_Municipal_de_Guadalajara_JAL_01.jpg">el Palacio Municipal</a> y <a href="https://commons.wikimedia.org/wiki/File:GDLStatueQuetzalcoatl.JPG">la fuente de Quetzalcóatl</a>.</p>
+      <p>La capa en vivo consulta los embotellamientos de <a href="https://docs.tomtom.com/traffic-api/documentation/tomtom-maps/v1/traffic-incidents/incident-details">TomTom Traffic</a>. La separación y el ritmo de los autos representan la intensidad de la demora reportada en cada tramo. El ejemplo utiliza tres calles del Centro.</p>{{ZONE_CREDITS}}</section>
+  <noscript>Activa JavaScript para explorar el mapa.</noscript>
+</section></main>
+
+<script id="atlas-config" type="application/json">{{CONFIG}}</script>
+<script defer src="{{ENTRY}}"></script>
+</body>
+<!--Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
+<!--
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</html>

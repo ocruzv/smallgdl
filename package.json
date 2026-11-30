@@ -1,0 +1,28 @@
+{
+  "name": "guadalajara-en-movimiento",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Atlas isométrico y animado de Guadalajara",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "build:server": "node scripts/build.mjs --live-flights",
+    "start": "node server/start.mjs",
+    "assets:import": "node scripts/assets.mjs",
+    "zone:new": "node scripts/new-zone.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "dev:zonas": "node scripts/preview-zones.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "build:file": "node scripts/standalone.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.65.1"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "verde-valle",
+  "name": "Verde Valle",
+  "order": 140,
+  "places": [
+    {
+      "id": "expo",
+      "label": "Expo Guadalajara",
+      "base": "expo",
+      "name": "Expo Guadalajara",
+      "zone": "Verde Valle",
+      "note": "Los pabellones ocupan el frente de avenida Mariano Otero.",
+      "coordinates": [
+        -103.391422978,
+        20.652962907
+      ]
+    }
+  ]
+}

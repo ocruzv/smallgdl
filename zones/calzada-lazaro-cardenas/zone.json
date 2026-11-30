@@ -1,0 +1,96 @@
+{
+  "id": "calzada-lazaro-cardenas",
+  "name": "Calzada Lázaro Cárdenas",
+  "order": 20,
+  "places": [
+    {
+      "id": "lazaro-cardenas",
+      "label": "Lázaro Cárdenas",
+      "base": "lazaro-cardenas",
+      "name": "Calzada Lázaro Cárdenas",
+      "short": "Lázaro Cárdenas",
+      "zone": "Guadalajara · Tlaquepaque · Zapopan",
+      "kind": "Corredor vial",
+      "note": "Recorrido por los carriles centrales.",
+      "alias": "Lázaro Cárdenas | Calz Lázaro Cárdenas | Calzada Lázaro Cárdenas | Carretera a Zapotlanejo",
+      "coordinates": [
+        -103.380100351,
+        20.657311292
+      ]
+    },
+    {
+      "id": "matute-remus",
+      "label": "Puente Matute Remus",
+      "base": "matute-remus",
+      "name": "Puente Matute Remus",
+      "zone": "Jardines de los Arcos",
+      "kind": "Infraestructura vial",
+      "note": "El tramo atirantado lleva la calzada Lázaro Cárdenas sobre López Mateos.",
+      "alias": "Puente atirantado | Jorge Matute Remus",
+      "coordinates": [
+        -103.393756675,
+        20.664830714
+      ]
+    },
+    {
+      "id": "riu",
+      "label": "Hotel RIU",
+      "base": "riu",
+      "name": "Hotel Riu Plaza Guadalajara",
+      "short": "Hotel RIU",
+      "zone": "Chapalita · Guadalajara",
+      "kind": "Calzada Lázaro Cárdenas",
+      "note": "Torre de vidrio y corona inclinada junto a la glorieta de la Estampida. The Skyscraper Center registra 204 m de altura y 42 plantas.",
+      "alias": "Hotel RIU | Torre Riu | RIU Plaza Guadalajara | Torre López Mateos",
+      "coordinates": [
+        -103.39372835,
+        20.665815899
+      ]
+    },
+    {
+      "id": "arcos-milenio",
+      "label": "Arcos del Milenio",
+      "base": "arcos-milenio",
+      "name": "Arcos del Milenio",
+      "short": "Arcos del Milenio",
+      "zone": "Jardines del Bosque · Guadalajara",
+      "kind": "Calzada Lázaro Cárdenas",
+      "note": "Cuatro arcos de acero amarillo de Sebastián, de alturas crecientes, en el cruce de Lázaro Cárdenas y Mariano Otero. El mayor alcanza 52 m.",
+      "alias": "Arcos del Milenio | Arcos del Tercer Milenio | Arcos amarillos | Arcos de Sebastián",
+      "coordinates": [
+        -103.383731956,
+        20.659196206
+      ]
+    },
+    {
+      "id": "abastos",
+      "label": "Mercado de Abastos",
+      "base": "abastos",
+      "name": "Mercado de Abastos de Guadalajara",
+      "short": "Mercado de Abastos",
+      "zone": "Comercial Abastos",
+      "kind": "Mercado mayorista",
+      "note": "Las hileras de bodegas y sus andenes siguen las calles del mercado entre avenida Mandarina y avenida del Mercado.",
+      "alias": "Mercado de Abastos | Central de Abastos de Guadalajara | Abastos | Mercado de Abastos GDL | Avenida del Mercado | Avenida Mandarina | Bodegas de Abastos",
+      "coordinates": [
+        -103.381556288,
+        20.654442728
+      ]
+    },
+    {
+      "id": "glorieta-estampida",
+      "label": "La Estampida",
+      "base": "glorieta-estampida",
+      "name": "Glorieta de la Estampida",
+      "short": "La Estampida",
+      "zone": "Jardines del Bosque · Guadalajara",
+      "kind": "Glorieta",
+      "note": "Catorce caballos de bronce de Jorge de la Peña galopan sobre una loma del jardín suroeste, frente al Hotel RIU.",
+      "alias": "La Estampida | Glorieta de los Caballos | Los Caballos de la Estampida | Glorieta de las Jícamas | Fuente de las Jícamas",
+      "coordinates": [
+        -103.392986628,
+        20.666260705
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "vallarta",
+  "name": "Vallarta",
+  "order": 90,
+  "places": [
+    {
+      "id": "arcos",
+      "label": "Arcos de Guadalajara",
+      "base": "arcos",
+      "name": "Arcos de Guadalajara",
+      "zone": "Vallarta",
+      "note": "Los dos arcos cruzan avenida Vallarta junto a la antigua entrada a la ciudad.",
+      "coordinates": [
+        -103.384826392,
+        20.674436089
+      ]
+    },
+    {
+      "id": "minerva",
+      "label": "La Minerva",
+      "base": "minerva",
+      "name": "La Minerva",
+      "zone": "Vallarta",
+      "note": "La diosa de bronce se alza en el centro de la glorieta.",
+      "coordinates": [
+        -103.387389924,
+        20.674439357
+      ]
+    }
+  ]
+}

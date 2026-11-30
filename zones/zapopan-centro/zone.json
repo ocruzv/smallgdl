@@ -1,0 +1,31 @@
+{
+  "id": "zapopan-centro",
+  "name": "Zapopan Centro",
+  "order": 110,
+  "places": [
+    {
+      "id": "basilica",
+      "label": "Basílica de Zapopan",
+      "base": "basilica",
+      "name": "Basílica de Zapopan",
+      "zone": "Zapopan Centro",
+      "note": "Las torres dominan el atrio y la Plaza de las Américas.",
+      "coordinates": [
+        -103.392348425,
+        20.721298059
+      ]
+    },
+    {
+      "id": "maz",
+      "label": "Museo de Arte de Zapopan",
+      "base": "maz",
+      "name": "Museo de Arte de Zapopan",
+      "zone": "Zapopan Centro",
+      "note": "El museo se encuentra junto a la Plaza de las Américas.",
+      "coordinates": [
+        -103.389810833,
+        20.720328705
+      ]
+    }
+  ]
+}

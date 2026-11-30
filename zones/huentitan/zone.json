@@ -1,0 +1,82 @@
+{
+  "id": "huentitan",
+  "name": "Huentitán",
+  "order": 10,
+  "places": [
+    {
+      "id": "zoologico",
+      "label": "Zoológico Guadalajara",
+      "base": "zoologico",
+      "name": "Zoológico Guadalajara",
+      "short": "Zoológico Guadalajara",
+      "zone": "Huentitán el Alto",
+      "kind": "Parque",
+      "note": "El Acuario Guadalajara y la escalinata con la Fuente de los Chimpancés se encuentran cerca del ingreso de Paseo del Zoológico. El Sky Zoo cruza el parque hacia la barranca.",
+      "alias": "Zoológico Guadalajara | Zoológico de Guadalajara | Zoo Guadalajara | ZooGDL | Zoológico de Huentitán | Acuario Guadalajara | Sky Zoo | Safari Masai Mara | Paseo del Zoológico 600 y Calzada Independencia Norte 4510, Guadalajara",
+      "coordinates": [
+        -103.307969462,
+        20.729311292
+      ]
+    },
+    {
+      "id": "acuario-zoologico",
+      "label": "Acuario Guadalajara",
+      "base": "acuario-zoologico",
+      "name": "Acuario Guadalajara",
+      "short": "Acuario Guadalajara",
+      "zone": "Zoológico Guadalajara",
+      "kind": "Recinto",
+      "note": "Acuario del Zoológico Guadalajara.",
+      "alias": "Acuario Guadalajara | Acuario Guadalajara Zoológico Guadalajara",
+      "coordinates": [
+        -103.310562464,
+        20.724877507
+      ]
+    },
+    {
+      "id": "entrada-zoologico",
+      "label": "Entrada de Paseo del Zoológico",
+      "base": "entrada-zoologico",
+      "name": "Entrada de Paseo del Zoológico",
+      "short": "Entrada de Paseo del Zoológico",
+      "zone": "Zoológico Guadalajara",
+      "kind": "Recinto",
+      "note": "Acceso principal por Paseo del Zoológico.",
+      "alias": "Entrada de Paseo del Zoológico | Entrada de Paseo del Zoológico Zoológico Guadalajara",
+      "coordinates": [
+        -103.308749878,
+        20.72385673
+      ]
+    },
+    {
+      "id": "arena-guadalajara",
+      "label": "Arena Guadalajara",
+      "base": "arena-guadalajara",
+      "name": "Arena Guadalajara",
+      "short": "Arena Guadalajara",
+      "zone": "El Verde (Planetario) · Huentitán",
+      "kind": "Arena de conciertos",
+      "note": "La envolvente de cristal rodea el recinto de conciertos junto a Periférico Norte.",
+      "alias": "Arena Guadalajara | Arena GDL | Arena Guadalajara Zignia | Periférico Norte Ricardo Flores Magón Oriente 401",
+      "coordinates": [
+        -103.309854526,
+        20.718677687
+      ]
+    },
+    {
+      "id": "mirador-independencia",
+      "label": "Mirador Independencia",
+      "base": "mirador-independencia",
+      "name": "Parque Mirador Independencia",
+      "short": "Mirador Independencia",
+      "zone": "Huentitán el Alto · Guadalajara",
+      "kind": "Parque",
+      "note": "El anfiteatro y los miradores del parque dan a la Barranca de Huentitán.",
+      "alias": "Mirador Independencia | Parque Mirador Dr. Atl | Mirador Huentitán | Anfiteatro Independencia | Mirador del Oblato | Calzada Independencia Norte, junto al CUAAD",
+      "coordinates": [
+        -103.310325689,
+        20.740242638
+      ]
+    }
+  ]
+}

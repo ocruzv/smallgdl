@@ -1,0 +1,303 @@
+{
+  "id": "universidad-de-guadalajara",
+  "name": "Universidad de Guadalajara",
+  "order": 0,
+  "places": [
+    {
+      "id": "cucei",
+      "label": "CUCEI",
+      "base": "cucei",
+      "name": "CUCEI · Ciencias Exactas e Ingenierías",
+      "short": "CUCEI",
+      "zone": "Guadalajara",
+      "kind": "Campus UdeG",
+      "note": "Módulos de ingeniería, patios arbolados y Biblioteca CID.",
+      "alias": "CUCEI | Centro Universitario de Ciencias Exactas e Ingenierías | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.325708664,
+        20.656387263
+      ]
+    },
+    {
+      "id": "cucea",
+      "label": "CUCEA",
+      "base": "cucea",
+      "name": "CUCEA · Ciencias Económico Administrativas",
+      "short": "CUCEA",
+      "zone": "Zapopan",
+      "kind": "Campus UdeG",
+      "note": "Pabellones, andadores y Centro de Recursos Informativos en Los Belenes.",
+      "alias": "CUCEA | Centro Universitario de Ciencias Económico Administrativas | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.380031124,
+        20.742408401
+      ]
+    },
+    {
+      "id": "telmex",
+      "label": "Auditorio Telmex",
+      "base": "telmex",
+      "name": "Auditorio Telmex",
+      "short": "Auditorio Telmex",
+      "zone": "Centro Cultural Universitario",
+      "kind": "Universidad de Guadalajara",
+      "note": "La gran cubierta roja en abanico cobija el vestíbulo acristalado del Auditorio Telmex.",
+      "alias": "Auditorio Telmex | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.381250027,
+        20.733357882
+      ]
+    },
+    {
+      "id": "cuaad",
+      "label": "CUAAD Huentitán",
+      "base": "cuaad",
+      "name": "CUAAD · Sede Huentitán",
+      "short": "CUAAD Huentitán",
+      "zone": "Huentitán el Bajo",
+      "kind": "Campus UdeG",
+      "note": "La torre administrativa y la Biblioteca Horst Hartung Franz dan a la explanada, junto al Parque Mirador y la barranca.",
+      "alias": "CUAAD Huentitán | Centro Universitario de Arte, Arquitectura y Diseño | Torre Administrativa CUAAD | Biblioteca Horst Hartung Franz | Edificio Barranca | Calzada Independencia Norte 5075, Guadalajara | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.312067991,
+        20.740420958
+      ]
+    },
+    {
+      "id": "cucs",
+      "label": "CUCS",
+      "base": "cucs",
+      "name": "CUCS · Centro Universitario de Ciencias de la Salud",
+      "short": "CUCS",
+      "zone": "Independencia",
+      "kind": "Campus UdeG",
+      "note": "Los módulos de Medicina y Odontología comparten el campus de Sierra Mojada. El edificio C alberga el Centro Cultural Atkinson.",
+      "alias": "CUCS | Centro Universitario de Ciencias de la Salud | CUCS Sierra Mojada | Medicina CUCS | Odontología CUCS | Centro Cultural Atkinson | Sierra Mojada 950, Guadalajara | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.332029958,
+        20.686489973
+      ]
+    },
+    {
+      "id": "cucsh",
+      "label": "CUCSH Belenes",
+      "base": "cucsh",
+      "name": "CUCSH · Campus Belenes",
+      "short": "CUCSH Belenes",
+      "zone": "Los Belenes",
+      "kind": "Campus UdeG",
+      "note": "Los módulos A, B y C forman parte de la sede de Ciencias Sociales y Humanidades en Los Belenes.",
+      "alias": "CUCSH Belenes | Centro Universitario de Ciencias Sociales y Humanidades | CUCSH Los Belenes | Campus Belenes de Ciencias Sociales y Humanidades | Av. José Parres Arias 150, San José del Bajío, Zapopan | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.377137977,
+        20.740698013
+      ]
+    },
+    {
+      "id": "conjunto",
+      "label": "Conjunto Santander",
+      "base": "conjunto",
+      "name": "Conjunto Santander de Artes Escénicas",
+      "short": "Conjunto Santander",
+      "zone": "Centro Cultural Universitario",
+      "kind": "Universidad de Guadalajara",
+      "note": "Las dos torres escénicas enmarcan el vestíbulo. La cubierta verde del ala oriente corresponde a la Cineteca FICG.",
+      "alias": "Conjunto Santander | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.38157726,
+        20.73637629
+      ]
+    },
+    {
+      "id": "cineteca",
+      "label": "Cineteca FICG",
+      "base": "cineteca",
+      "name": "Cineteca FICG",
+      "short": "Cineteca FICG",
+      "zone": "Centro Cultural Universitario",
+      "kind": "Universidad de Guadalajara",
+      "note": "Las salas de cine ocupan el ala oriente del Conjunto Santander, junto a la Plaza del Bicentenario.",
+      "alias": "Cineteca FICG | Cineteca de la Universidad de Guadalajara | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.381121502,
+        20.736300578
+      ]
+    },
+    {
+      "id": "biblioteca",
+      "label": "Biblioteca Juan José Arreola",
+      "base": "biblioteca",
+      "name": "Biblioteca Pública del Estado de Jalisco Juan José Arreola",
+      "short": "Biblioteca Juan José Arreola",
+      "zone": "Centro Cultural Universitario",
+      "kind": "Universidad de Guadalajara",
+      "note": "La biblioteca ocupa la entrada norte del Centro Cultural Universitario.",
+      "alias": "Biblioteca Juan José Arreola | Biblioteca Pública Juan José Arreola | BPEJ | Biblioteca de Los Belenes | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.381046984,
+        20.738061798
+      ]
+    },
+    {
+      "id": "musa",
+      "label": "MUSA y Paraninfo",
+      "base": "musa",
+      "name": "MUSA Museo de las Artes · Paraninfo Enrique Díaz de León",
+      "short": "MUSA y Paraninfo",
+      "zone": "Americana",
+      "kind": "Universidad de Guadalajara",
+      "note": "El Paraninfo Enrique Díaz de León ocupa el corazón del MUSA y conserva dos murales de José Clemente Orozco.",
+      "alias": "MUSA y Paraninfo | Museo de las Artes de la Universidad de Guadalajara | MUSA UdeG | Paraninfo Enrique Díaz de León | Paraninfo de la UdeG | Av. Juárez 975, Guadalajara | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.359018989,
+        20.674386304
+      ],
+      "top": 27.4,
+      "art": {
+        "file": "musa.webp",
+        "plate": [
+          -1088.2464,
+          836.2313,
+          78.7143,
+          64.2857
+        ],
+        "credit": "MUSA y Paraninfo · Ilustración del proyecto. Huella © OpenStreetMap / Overture Maps. Ortofoto de referencia de Catastro del Estado de Jalisco, preparada por el IIEG (2017)."
+      }
+    },
+    {
+      "id": "rectoria",
+      "label": "Rectoría General",
+      "base": "rectoria",
+      "name": "Rectoría General de la Universidad de Guadalajara",
+      "short": "Rectoría General",
+      "zone": "Americana",
+      "kind": "Universidad de Guadalajara",
+      "note": "La torre de doce pisos se levanta frente al MUSA, al otro lado de avenida Juárez.",
+      "alias": "Rectoría General | Edificio de Rectoría | Torre de Rectoría | Edificio Cultural y Administrativo | Cineforo Universidad | Av. Juárez 976, Guadalajara | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.358974001,
+        20.675390967
+      ]
+    },
+    {
+      "id": "diana",
+      "label": "Teatro Diana",
+      "base": "diana",
+      "name": "Teatro Diana",
+      "short": "Teatro Diana",
+      "zone": "Mexicaltzingo",
+      "kind": "Universidad de Guadalajara",
+      "note": "El antiguo Cine Diana abre sobre avenida 16 de Septiembre. La sala y la torre del escenario ocupan el fondo del predio.",
+      "alias": "Teatro Diana | Cine Diana | Teatro Diana UdeG | Av. 16 de Septiembre 710 | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.349296081,
+        20.665474413
+      ]
+    },
+    {
+      "id": "cid",
+      "label": "Biblioteca CID",
+      "base": "cid",
+      "name": "Biblioteca CID",
+      "short": "Biblioteca CID",
+      "zone": "CUCEI",
+      "kind": "Universidad de Guadalajara",
+      "note": "Centro Integral de Documentación (CID) · Centro Universitario de Ciencias Exactas e Ingenierías",
+      "alias": "Biblioteca CID | Centro Integral de Documentación (CID) | Biblioteca CID CUCEI | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.325441836,
+        20.654812556
+      ]
+    },
+    {
+      "id": "ceri",
+      "label": "Biblioteca CERI",
+      "base": "ceri",
+      "name": "Biblioteca CERI",
+      "short": "Biblioteca CERI",
+      "zone": "CUCEA",
+      "kind": "Universidad de Guadalajara",
+      "note": "Biblioteca CERI · Centro Universitario de Ciencias Económico Administrativas",
+      "alias": "Biblioteca CERI | Biblioteca CERI CUCEA | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.379643604,
+        20.741403071
+      ]
+    },
+    {
+      "id": "alfa",
+      "label": "Edificio Alfa",
+      "base": "alfa",
+      "name": "Edificio Alfa",
+      "short": "Edificio Alfa",
+      "zone": "CUCEI",
+      "kind": "Universidad de Guadalajara",
+      "note": "UCT1 (Alfa) · Centro Universitario de Ciencias Exactas e Ingenierías",
+      "alias": "Edificio Alfa | UCT1 (Alfa) | Edificio Alfa CUCEI | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.325222152,
+        20.656440921
+      ]
+    },
+    {
+      "id": "beta",
+      "label": "Edificio Beta",
+      "base": "beta",
+      "name": "Edificio Beta",
+      "short": "Edificio Beta",
+      "zone": "CUCEI",
+      "kind": "Universidad de Guadalajara",
+      "note": "UCT2 (Beta) · Centro Universitario de Ciencias Exactas e Ingenierías",
+      "alias": "Edificio Beta | UCT2 (Beta) | Edificio Beta CUCEI | UdeG | U de G | Universidad de Guadalajara",
+      "coordinates": [
+        -103.325203525,
+        20.656241554
+      ]
+    },
+    {
+      "id": "vocacional",
+      "label": "Vocacional",
+      "base": "vocacional",
+      "name": "Escuela Vocacional",
+      "short": "Vocacional",
+      "zone": "Olímpica · Guadalajara",
+      "kind": "Bachillerato UdeG",
+      "note": "La Vocacional se abre hacia el bulevar Marcelino García Barragán.",
+      "alias": "Vocacional | Escuela Preparatoria Vocacional | Vocacional UdeG | La Voca | UdeG | Universidad de Guadalajara",
+      "coordinates": [
+        -103.327374249,
+        20.656515357
+      ]
+    },
+    {
+      "id": "prepa-12",
+      "label": "Prepa 12",
+      "base": "prepa-12",
+      "name": "Escuela Preparatoria No. 12",
+      "short": "Prepa 12",
+      "zone": "Olímpica · Guadalajara",
+      "kind": "Bachillerato UdeG",
+      "note": "Plantel de la Preparatoria 12 en la calle Corregidora, al poniente del conjunto universitario.",
+      "alias": "Prepa 12 | Preparatoria 12 | Preparatoria Número 12 | Prepa Doce | UdeG | Universidad de Guadalajara",
+      "coordinates": [
+        -103.327679292,
+        20.658152394
+      ]
+    },
+    {
+      "id": "politecnico",
+      "label": "Politécnica",
+      "base": "politecnico",
+      "name": "Escuela Politécnica de Guadalajara",
+      "short": "Politécnica",
+      "zone": "Olímpica · Guadalajara",
+      "kind": "Bachillerato UdeG",
+      "note": "Pabellones de aulas y naves de talleres de la Politécnica, junto a avenida Revolución.",
+      "alias": "Politécnica | Politécnico de Guadalajara | Escuela Preparatoria Politécnica de Guadalajara | Poli UdeG | UdeG | Universidad de Guadalajara",
+      "coordinates": [
+        -103.325645965,
+        20.659217615
+      ]
+    }
+  ]
+}

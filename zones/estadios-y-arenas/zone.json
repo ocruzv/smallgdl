@@ -1,0 +1,63 @@
+{
+  "id": "estadios-y-arenas",
+  "name": "Estadios y arenas",
+  "order": 170,
+  "places": [
+    {
+      "id": "charros",
+      "label": "Estadio Panamericano de los Charros",
+      "base": "charros",
+      "name": "Estadio Panamericano de los Charros",
+      "zone": "Zapopan",
+      "kind": "Recinto deportivo",
+      "note": "Casa de los Charros de Jalisco. La cubierta curva sigue las gradas detrás del diamante.",
+      "alias": "Charros de Jalisco | Estadio Panamericano | Béisbol",
+      "coordinates": [
+        -103.38135656,
+        20.727331006
+      ]
+    },
+    {
+      "id": "astros",
+      "label": "Arena Astros",
+      "base": "astros",
+      "name": "Arena Astros",
+      "zone": "Jardines del Country",
+      "kind": "Recinto deportivo",
+      "note": "Casa de los Astros de Jalisco, en el Polideportivo Ávila Camacho.",
+      "alias": "Astros de Jalisco | Arena Astros | Básquetbol",
+      "coordinates": [
+        -103.370767718,
+        20.711004373
+      ]
+    },
+    {
+      "id": "velodromo",
+      "label": "Velódromo Panamericano",
+      "base": "velodromo",
+      "name": "Velódromo Panamericano",
+      "zone": "CODE Paradero",
+      "kind": "Recinto deportivo",
+      "note": "La cubierta del velódromo ocupa el extremo oriental del polideportivo Paradero.",
+      "alias": "Ciclismo | Velódromo de Paradero",
+      "coordinates": [
+        -103.324264177,
+        20.648291435
+      ]
+    },
+    {
+      "id": "hockey",
+      "label": "Estadio Panamericano de Hockey",
+      "base": "hockey",
+      "name": "Estadio Panamericano de Hockey",
+      "zone": "CODE Revolución",
+      "kind": "Recinto deportivo",
+      "note": "La cancha de hockey sobre pasto y su tribuna están en el polideportivo Revolución.",
+      "alias": "Hockey sobre pasto",
+      "coordinates": [
+        -103.392642168,
+        20.699248002
+      ]
+    }
+  ]
+}

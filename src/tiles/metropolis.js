@@ -1,0 +1,344 @@
+import { resourceURL } from "../data/resources.js";
+import { inversePlane } from "../core/projection.js";
+import { queueRedraw } from "../core/navigation.js";
+import { cosine, plane, rise, scene, sine, tilt, viewport } from "../core/viewport.js";
+import { bbox, cameraPoint, max, min } from "../render/geometry.js";
+import { terrainRegionClip } from "../terrain/surface.js";
+
+const tileState = {
+  roadGeometryRevision: undefined,
+  metroTick: undefined,
+  visibleCars: undefined,
+  movingHits: undefined,
+};
+
+let illustration;
+let overview;
+let metro;
+let metroOrigin;
+let metU;
+let metV;
+const regionRadius = 10000;
+const metPictures = {};
+let decodedPictures;
+function loadPicture(src, done = queueRedraw) {
+  const img = new Image();
+  img.src = resourceURL(src);
+  img
+    .decode()
+    .then(() => {
+      decodedPictures.add(img);
+      done();
+    })
+    .catch(() => {});
+  return img;
+}
+let arrivalOverview;
+let metropolitanOverview;
+let metroCells;
+const roadWidths = [22, 19, 16, 12, 10, 7, 7, 6, 4.4, 4, 2.5, 2, 2, 3];
+const facadeMatrices = [];
+
+function visibleBox(margin = 0) {
+  const x = viewport.width / (2 * viewport.camera.z) + margin,
+    y = viewport.height / (2 * viewport.camera.z) + margin;
+  return bbox(
+    [
+      [viewport.camera.x - x, viewport.camera.y - y],
+      [viewport.camera.x + x, viewport.camera.y - y],
+      [viewport.camera.x + x, viewport.camera.y + y],
+      [viewport.camera.x - x, viewport.camera.y + y],
+    ].map(([a, b]) => inversePlane(a, b)),
+  );
+}
+function metroClip(ctx) {
+  if (terrainRegionClip(ctx)) return;
+  const [x, y] = cameraPoint(metroOrigin);
+  ctx.beginPath();
+  ctx.ellipse(
+    x,
+    y,
+    regionRadius * viewport.camera.z,
+    regionRadius * tilt * viewport.camera.z,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  ctx.clip();
+}
+function placeRaster(img, b) {
+  if (img?.complete && img.naturalWidth) {
+    viewport.city.drawImage(
+      img,
+      (b[0] - viewport.camera.x) * viewport.camera.z + viewport.width / 2,
+      (b[1] - viewport.camera.y) * viewport.camera.z + viewport.height / 2,
+      b[2] * viewport.camera.z,
+      b[3] * viewport.camera.z,
+    );
+  }
+}
+function outlineBounds(rr) {
+  let l = Infinity,
+    b = Infinity,
+    r = -Infinity,
+    t = -Infinity;
+  for (const [x, y] of rr) {
+    l = Math.min(l, x);
+    r = Math.max(r, x);
+    b = Math.min(b, y);
+    t = Math.max(t, y);
+  }
+  return [l, b, r, t];
+}
+function metroCell(i, j) {
+  const key = i + "_" + j;
+  const source = metro.cells[key];
+  if (!source) return null;
+  let entry = metroCells.get(key);
+  if (entry) {
+    entry.frame = tileState.metroTick;
+    return entry;
+  }
+  entry = {
+    frame: tileState.metroTick,
+    roads: [],
+    models: [],
+    local: new Map(),
+    trees: source[3] || [],
+    i,
+    j,
+    ortho: source[2] > 0.6,
+  };
+  metroCells.set(key, entry);
+  if (source[1])
+    entry.photo = loadPicture(source[1], () => {
+      if (metroCells.get(key) === entry) queueRedraw();
+    });
+  if (!source[0]) return entry;
+  fetch(resourceURL(source[0]))
+    .then(async (response) => {
+      if (!response.ok) throw Error("No se pudo cargar la manzana");
+      const file = await response.arrayBuffer(),
+        header = new DataView(file),
+        streams = [];
+      let pos = 12;
+      for (let i = 0; i < 3; i++) {
+        const count = header.getUint32(4 * i, true);
+        streams.push(
+          count
+            ? new Response(
+                new Blob([new Uint8Array(file, pos, count)])
+                  .stream()
+                  .pipeThrough(new DecompressionStream("deflate")),
+              ).arrayBuffer()
+            : null,
+        );
+        pos += count;
+      }
+      return Promise.all(streams);
+    })
+    .then(([buffer, materials, lineBuffer]) => {
+      const fabric = materials ? new Uint8Array(materials) : null;
+      if (metroCells.get(key) !== entry) return;
+      const a = new Int16Array(buffer);
+      let k = 0;
+      while (k < a.length) {
+        const type = a[k++],
+          num = a[k++],
+          rings = [];
+        for (let n = 0; n < num; n++) {
+          const len = a[k++],
+            ring = [];
+          for (let v = 0; v < len; v++) ring.push([a[k++] / 2, a[k++] / 2]);
+          rings.push(ring);
+        }
+        if (type < 0) {
+          entry.roads.push([rings[0], -type - 1]);
+          continue;
+        }
+        const outer = rings[0];
+        if (outer.length < 3) continue;
+        const b = outlineBounds(outer);
+        const mid = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+        const openShelter = scene.busShelterCells?.[key]?.some((p) => inRing(...p, outer));
+        let h = openShelter ? 3.1 : type,
+          heritage = false;
+        for (const name of ["basilica", "expiatorio"]) {
+          const landmark = scene.metroPlaces[name];
+          if (
+            Math.abs(mid[0] - landmark.point[0]) > 100 ||
+            Math.abs(mid[1] - landmark.point[1]) > 100 ||
+            !inRing(...landmark.point, outer)
+          )
+            continue;
+          // The surveyed envelope combines the low convent or annex and the tall church.
+          // Its separately illustrated nave occupies a cutout in the lower roof.
+          rings.push(landmark.ring);
+          h = name === "basilica" ? 8.5 : 9;
+          heritage = true;
+        }
+        const obj = {
+          openShelter,
+          rings,
+          h,
+          heritage,
+          mid,
+          b,
+          depth: plane(mid)[1],
+          cell: entry,
+          seed:
+            (Math.imul(Math.round(mid[0] * 4), 160481183) ^ Math.imul(Math.round(mid[1] * 4), 741103597)) >>> 0,
+        };
+        const idx = entry.models.length * 3;
+        const span = Math.max(b[2] - b[0], b[3] - b[1]);
+        obj.use = heritage ? 2 : (fabric?.[idx + 2] ?? (h < 14 && span < 46 ? 1 : 0));
+        obj.front = fabric?.[idx] ?? 255;
+        obj.second = fabric?.[idx + 1] ?? 255;
+        obj.winding = rings.map(
+          (rr) =>
+            rr.reduce((sum, a, i) => {
+              const b = rr[(i + 1) % rr.length];
+              return sum + a[0] * b[1] - b[0] * a[1];
+            }, 0) > 0,
+        );
+        entry.models.push(obj);
+        for (let x = Math.floor(b[0] / 48); x <= Math.floor(b[2] / 48); x++)
+          for (let y = Math.floor(b[1] / 48); y <= Math.floor(b[3] / 48); y++) {
+            const id = x + "," + y;
+            let bucket = entry.local.get(id);
+            if (!bucket) entry.local.set(id, (bucket = []));
+            bucket.push(obj);
+          }
+      }
+      if (lineBuffer) {
+        const lines = new Int16Array(lineBuffer);
+        for (let n = 0; n < lines.length; n += 5) {
+          const m = entry.models[lines[n]];
+          if (!m) continue;
+          const coordinates = [
+            [i * 512 + lines[n + 1] * 0.25, (j + 1) * 512 - lines[n + 2] * 0.25],
+            [i * 512 + lines[n + 3] * 0.25, (j + 1) * 512 - lines[n + 4] * 0.25],
+          ];
+          (m.roofLines ??= []).push(coordinates);
+        }
+      }
+      entry.ready = true;
+      tileState.roadGeometryRevision++;
+      queueRedraw();
+    })
+    .catch((e) => {
+      console.warn("Geometría de la tesela", key, e.message);
+    });
+  return entry;
+}
+function inRing(x, y, ring) {
+  let yes = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i],
+      b = ring[j];
+    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) yes = !yes;
+  }
+  return yes;
+}
+function pointsAt(ring, h = 0) {
+  return ring.map((q) => cameraPoint(q, h));
+}
+let centerDepth;
+let depthReady;
+function highEnoughToSee(point, h) {
+  if (centerDepth && point[0] > min[0] && point[0] < max[0] && point[1] > min[1] && point[1] < max[1]) {
+    const [u, v] = plane(point),
+      x = Math.round((u + 1620) * 1.5),
+      y = Math.round((v - h * rise + 980) * 1.5);
+    if (x >= 0 && x < 5040 && y >= 0 && y < 2940) return centerDepth[y * 5040 + x] * 0.5 < h * rise + 1.15;
+  }
+  for (const d of [3, 7, 12, 20, 35, 58]) {
+    const x = point[0] + sine * d,
+      y = point[1] - cosine * d,
+      cell = metroCells.get(Math.floor(x / 512) + "_" + Math.floor(y / 512));
+    if (!cell?.ready) continue;
+    const list = cell.local.get(Math.floor(x / 48) + "," + Math.floor(y / 48));
+    if (
+      list?.some(
+        (m) =>
+          m.h > h + (d * tilt) / rise &&
+          inRing(x, y, m.rings[0]) &&
+          !m.rings.slice(1).some((r) => inRing(x, y, r)),
+      )
+    )
+      return false;
+  }
+  return true;
+}
+
+export function initTileState(art) {
+  illustration = art;
+  overview = new Image();
+  overview.src = resourceURL(illustration.overview);
+  delete illustration.overview;
+  overview.decode().then(queueRedraw);
+  // Local metres share the projection of the original illustrated Centro.
+  metro = illustration.metro;
+  metroOrigin = scene.landmarks.cathedral;
+  [metU, metV] = plane(metroOrigin);
+  decodedPictures = new WeakSet();
+  arrivalOverview = loadPicture(metro.arrivalOverview);
+  metropolitanOverview = loadPicture(metro.overview);
+  for (const [key, src] of Object.entries(metro.art)) {
+    Object.defineProperty(metPictures, key, {
+      configurable: true,
+      get() {
+        const picture = loadPicture(src);
+        Object.defineProperty(metPictures, key, {
+          value: picture,
+        });
+        return picture;
+      },
+    });
+  }
+  metroCells = new Map();
+  tileState.roadGeometryRevision = 0;
+  tileState.metroTick = 0;
+  tileState.visibleCars = [];
+  tileState.movingHits = [];
+  depthReady = fetch(resourceURL(metro.depth))
+    .then((response) => {
+      if (!response.ok) throw Error("No se pudo cargar el relieve del Centro");
+      return new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    })
+    .then((buffer) => {
+      centerDepth = new Uint8Array(buffer);
+      queueRedraw();
+    })
+    .catch(() => {});
+}
+
+export {
+  arrivalOverview,
+  centerDepth,
+  decodedPictures,
+  depthReady,
+  facadeMatrices,
+  highEnoughToSee,
+  illustration,
+  inRing,
+  inversePlane,
+  loadPicture,
+  metPictures,
+  metU,
+  metV,
+  metro,
+  metroCell,
+  metroCells,
+  metroClip,
+  metroOrigin,
+  metropolitanOverview,
+  outlineBounds,
+  overview,
+  placeRaster,
+  pointsAt,
+  regionRadius,
+  roadWidths,
+  tileState,
+  visibleBox,
+};

@@ -1,0 +1,19 @@
+{
+  "id": "hermosa-provincia",
+  "name": "Hermosa Provincia",
+  "order": 130,
+  "places": [
+    {
+      "id": "provincia",
+      "label": "Templo de la Hermosa Provincia",
+      "base": "provincia",
+      "name": "Templo de la Hermosa Provincia",
+      "zone": "Hermosa Provincia",
+      "note": "Las terrazas del templo se alzan sobre la glorieta central.",
+      "coordinates": [
+        -103.284086144,
+        20.67188856
+      ]
+    }
+  ]
+}

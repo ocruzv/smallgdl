@@ -1,0 +1,149 @@
+{
+  "id": "ciudad-del-sol",
+  "name": "Ciudad del Sol",
+  "order": 40,
+  "places": [
+    {
+      "id": "ciudad-del-sol",
+      "label": "Ciudad del Sol",
+      "base": "ciudad-del-sol",
+      "name": "Ciudad del Sol",
+      "short": "Ciudad del Sol",
+      "zone": "Zapopan",
+      "kind": "Colonia",
+      "note": "Las avenidas de Ciudad del Sol encadenan cuatro glorietas dentro de la colonia. El Águila marca uno de sus bordes.",
+      "alias": "Ciudad del Sol | Colonia Ciudad del Sol | Colonos Ciudad del Sol | Ciudad del Sol Zapopan",
+      "coordinates": [
+        -103.405204636,
+        20.654839747
+      ],
+      "links": [
+        {
+          "to": "glorieta-piramide-del-sol",
+          "text": "Ver Pirámide del Sol"
+        }
+      ]
+    },
+    {
+      "id": "glorieta-cuauhtemoc",
+      "label": "Glorieta de Cuauhtémoc",
+      "base": "glorieta-cuauhtemoc",
+      "name": "Glorieta de Cuauhtémoc",
+      "short": "Glorieta de Cuauhtémoc",
+      "zone": "Ciudad del Sol · Zapopan",
+      "kind": "Glorieta",
+      "note": "La estatua de Cuauhtémoc ocupa el centro de una plaza circular en el cruce de las avenidas Aztlán y Cuauhtémoc.",
+      "alias": "Glorieta de Cuauhtémoc | Glorieta Cuauhtémoc | Av. Cuauhtémoc y Av. Aztlán",
+      "coordinates": [
+        -103.408507434,
+        20.657255294
+      ],
+      "links": [
+        {
+          "to": "glorieta-del-aguila",
+          "text": "Glorieta del Águila"
+        },
+        {
+          "to": "ciudad-del-sol",
+          "text": "Ver colonia"
+        }
+      ]
+    },
+    {
+      "id": "glorieta-xochitl",
+      "label": "Glorieta Xóchitl",
+      "base": "glorieta-xochitl",
+      "name": "Glorieta Xóchitl",
+      "short": "Glorieta Xóchitl",
+      "zone": "Ciudad del Sol · Zapopan",
+      "kind": "Glorieta",
+      "note": "Un jardín circular rodea un motivo de estrella, visible desde arriba en el cruce de Xóchitl y Cuauhtémoc.",
+      "alias": "Glorieta Xóchitl | Av. Xóchitl y Av. Cuauhtémoc",
+      "coordinates": [
+        -103.408332119,
+        20.654482493
+      ],
+      "links": [
+        {
+          "to": "glorieta-moctezuma",
+          "text": "Glorieta Moctezuma"
+        },
+        {
+          "to": "ciudad-del-sol",
+          "text": "Ver colonia"
+        }
+      ]
+    },
+    {
+      "id": "glorieta-moctezuma",
+      "label": "Glorieta Moctezuma",
+      "base": "glorieta-moctezuma",
+      "name": "Glorieta Moctezuma",
+      "short": "Glorieta Moctezuma",
+      "zone": "Ciudad del Sol · Zapopan",
+      "kind": "Glorieta",
+      "note": "En Moctezuma y Cuauhtémoc, la isleta está arbolada y tiene un jardín cuadrado en el centro.",
+      "alias": "Glorieta Moctezuma | Av. Moctezuma y Av. Cuauhtémoc",
+      "coordinates": [
+        -103.408122872,
+        20.650945483
+      ],
+      "links": [
+        {
+          "to": "glorieta-cuauhtemoc",
+          "text": "Glorieta de Cuauhtémoc"
+        },
+        {
+          "to": "ciudad-del-sol",
+          "text": "Ver colonia"
+        }
+      ]
+    },
+    {
+      "id": "glorieta-piramide-del-sol",
+      "label": "Pirámide del Sol",
+      "base": "glorieta-piramide-del-sol",
+      "name": "Pirámide del Sol",
+      "short": "Pirámide del Sol",
+      "zone": "Ciudad del Sol · Zapopan",
+      "kind": "Glorieta",
+      "note": "La réplica de la Pirámide del Sol tiene cuatro cuerpos de piedra, descansos y una cima plana. Su escalinata se abre hacia la plazoleta en el cruce de Tizoc y Xóchitl.",
+      "alias": "Pirámide del Sol | Av. Tizoc, Av. Xóchitl y calle Mixcóatl | Glorieta de la Pirámide | Glorieta de la Pirámide del Sol | Pirámides de Ciudad del Sol | Glorietas de las pirámides de Ciudad del Sol | Las pirámides | Glorieta de las Pirámides",
+      "coordinates": [
+        -103.403099192,
+        20.654741156
+      ],
+      "links": [
+        {
+          "to": "glorieta-xochitl",
+          "text": "Glorieta Xóchitl"
+        },
+        {
+          "to": "ciudad-del-sol",
+          "text": "Ver colonia"
+        }
+      ]
+    },
+    {
+      "id": "glorieta-del-aguila",
+      "label": "Glorieta del Águila",
+      "base": "glorieta-del-aguila",
+      "name": "Glorieta del Águila",
+      "short": "Glorieta del Águila",
+      "zone": "Chapalita Sur · límite con Ciudad del Sol",
+      "kind": "Glorieta",
+      "note": "La escultura El Águila está en el límite con Ciudad del Sol, donde se encuentran Niño Obrero, Aztlán y Tizoc. El centro de la glorieta cae en Chapalita Sur.",
+      "alias": "Glorieta del Águila | Av. del Niño Obrero, Av. Aztlán y Av. Tizoc",
+      "coordinates": [
+        -103.40503366,
+        20.657483379
+      ],
+      "links": [
+        {
+          "to": "ciudad-del-sol",
+          "text": "Ver colonia"
+        }
+      ]
+    }
+  ]
+}

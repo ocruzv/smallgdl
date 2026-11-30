@@ -1,0 +1,33 @@
+{
+  "id": "zapopan-poniente",
+  "name": "Zapopan Poniente",
+  "order": 150,
+  "places": [
+    {
+      "id": "marzo",
+      "label": "Coliseo GNP Seguros",
+      "base": "marzo",
+      "name": "Coliseo GNP Seguros",
+      "short": "Coliseo GNP Seguros",
+      "zone": "Zapopan Poniente",
+      "note": "Antiguo Estadio 3 de Marzo, en Ciudad Universitaria. La ilustración recoge el recinto anterior a la remodelación de 2026.",
+      "alias": "Estadio 3 de Marzo | Estadio Tres de Marzo | Estadio Tecos | Coliseo GNP Seguros",
+      "coordinates": [
+        -103.416150842,
+        20.693792041
+      ]
+    },
+    {
+      "id": "galerias",
+      "label": "Galerías Guadalajara",
+      "base": "galerias",
+      "name": "Galerías Guadalajara",
+      "zone": "Zapopan Poniente",
+      "note": "El centro comercial se extiende junto a avenida Rafael Sanzio.",
+      "coordinates": [
+        -103.431965245,
+        20.676960246
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "puentes-y-pasos-a-desnivel",
+  "name": "Puentes y pasos a desnivel",
+  "order": 180,
+  "places": [
+    {
+      "id": "tunel-hidalgo",
+      "label": "Túnel de avenida Hidalgo",
+      "base": "tunel-hidalgo",
+      "name": "Túnel de avenida Hidalgo",
+      "zone": "Centro Histórico",
+      "kind": "Infraestructura vial",
+      "note": "El tráfico entra por este portal y pasa bajo el Paseo Alcalde.",
+      "alias": "Hidalgo y Alcalde | Paso a desnivel",
+      "coordinates": [
+        -103.350558218,
+        20.677287805
+      ]
+    },
+    {
+      "id": "glorieta-colon",
+      "label": "Paso a desnivel de la Glorieta Colón",
+      "base": "glorieta-colon",
+      "name": "Paso a desnivel de la Glorieta Colón",
+      "zone": "Lomas del Country",
+      "kind": "Infraestructura vial",
+      "note": "Los carriles a desnivel conectan López Mateos y la zona de avenida Américas.",
+      "alias": "Glorieta Colón | Túnel de las Américas",
+      "coordinates": [
+        -103.372456536,
+        20.696611201
+      ]
+    },
+    {
+      "id": "heroes-ferrocarrileros",
+      "label": "Paso a desnivel de Héroes Ferrocarrileros",
+      "base": "heroes-ferrocarrileros",
+      "name": "Paso a desnivel de Héroes Ferrocarrileros",
+      "zone": "Zona Industrial",
+      "kind": "Infraestructura vial",
+      "note": "Los carriles de Héroes Ferrocarrileros pasan por debajo de la vía, cerca de Washington.",
+      "alias": "Washington y Héroes Ferrocarrileros",
+      "coordinates": [
+        -103.347940828,
+        20.653285998
+      ]
+    }
+  ]
+}

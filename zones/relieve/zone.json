@@ -1,0 +1,112 @@
+{
+  "id": "relieve",
+  "name": "Relieve",
+  "order": 30,
+  "places": [
+    {
+      "id": "cerro-del-cuatro",
+      "label": "Cerro del Cuatro",
+      "base": "cerro-del-cuatro",
+      "name": "Cerro del Cuatro",
+      "short": "Cerro del Cuatro",
+      "zone": "Área metropolitana",
+      "kind": "Cerro",
+      "note": "Cumbre a 1 870 m s. n. m. Las antenas se levantan sobre la cresta.",
+      "alias": "Cerro del 4 | Antenas del Cerro del Cuatro | Cerro del Cuatro Tlaquepaque",
+      "coordinates": [
+        -103.365199663,
+        20.600005059
+      ]
+    },
+    {
+      "id": "cerro-del-tesoro",
+      "label": "Cerro del Tesoro",
+      "base": "cerro-del-tesoro",
+      "name": "Cerro del Tesoro",
+      "short": "Cerro del Tesoro",
+      "zone": "Área metropolitana",
+      "kind": "Cerro",
+      "note": "Cumbre a 1 760 m s. n. m.",
+      "alias": "Cerro del Gachupín | Cerro del Tesoro",
+      "coordinates": [
+        -103.409573353,
+        20.616981572
+      ]
+    },
+    {
+      "id": "cerro-de-santa-maria",
+      "label": "Cerro de Santa María",
+      "base": "cerro-de-santa-maria",
+      "name": "Cerro de Santa María",
+      "short": "Cerro de Santa María",
+      "zone": "Área metropolitana",
+      "kind": "Cerro",
+      "note": "Cumbre a 1 740 m s. n. m.",
+      "alias": "Cerro de Santa María",
+      "coordinates": [
+        -103.389603032,
+        20.609575068
+      ]
+    },
+    {
+      "id": "cerro-del-tapatio",
+      "label": "Cerro del Tapatío",
+      "base": "cerro-del-tapatio",
+      "name": "Cerro del Tapatío",
+      "short": "Cerro del Tapatío",
+      "zone": "Área metropolitana",
+      "kind": "Cerro",
+      "note": "Cumbre a 1 665 m s. n. m.",
+      "alias": "Cerro del Tapatío",
+      "coordinates": [
+        -103.320776045,
+        20.611222764
+      ]
+    },
+    {
+      "id": "cerro-del-colli",
+      "label": "Cerro del Colli",
+      "base": "cerro-del-colli",
+      "name": "Cerro del Colli",
+      "short": "Cerro del Colli",
+      "zone": "Área metropolitana",
+      "kind": "Cerro",
+      "note": "Relieve según la cartografía de elevación.",
+      "alias": "Cerro del Colli | El Colli | El Collí",
+      "coordinates": [
+        -103.464107432,
+        20.657270641
+      ]
+    },
+    {
+      "id": "cerro-de-la-reina",
+      "label": "Cerro de la Reina",
+      "base": "cerro-de-la-reina",
+      "name": "Cerro de la Reina",
+      "short": "Cerro de la Reina",
+      "zone": "Área metropolitana",
+      "kind": "Cerro",
+      "note": "Relieve según la cartografía de elevación.",
+      "alias": "Cerro de la Reina",
+      "coordinates": [
+        -103.238648953,
+        20.634095393
+      ]
+    },
+    {
+      "id": "barranca-huentitan",
+      "label": "Barranca de Huentitán",
+      "base": "barranca-huentitan",
+      "name": "Barranca de Huentitán",
+      "short": "Barranca de Huentitán",
+      "zone": "Área metropolitana",
+      "kind": "Barranca",
+      "note": "Desde el mirador hasta el río Santiago, el terreno desciende unos 540 m.",
+      "alias": "Barranca de Oblatos | Río Santiago",
+      "coordinates": [
+        -103.310325689,
+        20.740242638
+      ]
+    }
+  ]
+}

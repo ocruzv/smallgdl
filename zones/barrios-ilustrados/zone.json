@@ -1,0 +1,42 @@
+{
+  "id": "barrios-ilustrados",
+  "name": "Barrios ilustrados",
+  "order": 60,
+  "places": [
+    {
+      "id": "santa-tere",
+      "label": "Santa Tere · Mercado Santa Tere",
+      "builtin": true
+    },
+    {
+      "id": "chapalita",
+      "label": "Chapalita · Jardín del Arte",
+      "builtin": true
+    },
+    {
+      "id": "el-sauz",
+      "label": "El Sauz · Unidad habitacional",
+      "builtin": true
+    },
+    {
+      "id": "americana",
+      "label": "Americana · Casa ITESO Clavigero",
+      "builtin": true
+    },
+    {
+      "id": "nueve-esquinas",
+      "label": "Las Nueve Esquinas · Rinconada y birrierías",
+      "builtin": true
+    },
+    {
+      "id": "analco",
+      "label": "Analco · Jardín de San Sebastián",
+      "builtin": true
+    },
+    {
+      "id": "tlaquepaque-centro",
+      "label": "Tlaquepaque Centro · Andador Independencia",
+      "builtin": true
+    }
+  ]
+}

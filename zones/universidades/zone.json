@@ -1,0 +1,67 @@
+{
+  "id": "universidades",
+  "name": "Universidades",
+  "order": 50,
+  "places": [
+    {
+      "id": "uag",
+      "label": "UAG",
+      "base": "uag",
+      "name": "Universidad Autónoma de Guadalajara · Ciudad Universitaria",
+      "short": "UAG",
+      "zone": "Lomas del Valle · Zapopan",
+      "kind": "Campus universitario",
+      "note": "La Rectoría, el Gimnasio Universitario y la Alberca Olímpica forman parte de Ciudad Universitaria, sobre avenida Patria.",
+      "alias": "UAG | Universidad Autónoma de Guadalajara | UAG Ciudad Universitaria | Ciudad Universitaria UAG | Tecos",
+      "coordinates": [
+        -103.418909063,
+        20.694697109
+      ]
+    },
+    {
+      "id": "iteso",
+      "label": "ITESO",
+      "base": "iteso",
+      "name": "ITESO, Universidad Jesuita de Guadalajara",
+      "short": "ITESO",
+      "zone": "Periférico Sur · San Pedro Tlaquepaque",
+      "kind": "Campus universitario",
+      "note": "Los jardines articulan la Biblioteca Jorge Villalobos Padilla, el Auditorio Pedro Arrupe y las canchas del campus.",
+      "alias": "ITESO | Instituto Tecnológico y de Estudios Superiores de Occidente | Universidad Jesuita de Guadalajara | Iteso",
+      "coordinates": [
+        -103.41542369,
+        20.607326829
+      ]
+    },
+    {
+      "id": "up-guadalajara",
+      "label": "Universidad Panamericana",
+      "base": "up-guadalajara",
+      "name": "Universidad Panamericana · Guadalajara",
+      "short": "Universidad Panamericana",
+      "zone": "Ciudad Granja · Zapopan",
+      "kind": "Campus universitario",
+      "note": "Campus de Álvaro del Portillo, con biblioteca, oratorio, Poliforum y patios académicos en Ciudad Granja.",
+      "alias": "Universidad Panamericana | UP Guadalajara | UP Ciudad Granja | Universidad Panamericana Campus Guadalajara | Panamericana | UP | La UP",
+      "coordinates": [
+        -103.442717422,
+        20.680846432
+      ]
+    },
+    {
+      "id": "tec-guadalajara",
+      "label": "Tec de Monterrey",
+      "base": "tec-guadalajara",
+      "name": "Tecnológico de Monterrey, campus Guadalajara",
+      "short": "Tec de Monterrey",
+      "zone": "Zapopan",
+      "kind": "Campus universitario",
+      "note": "Campus de Ramón Corona con pabellones académicos, Domo Deportivo, Biblioteca y Wellness Center.",
+      "alias": "Tec de Monterrey | ITESM | ITESM Guadalajara | Tecnológico de Monterrey Guadalajara | Tec GDL | Campus Guadalajara del Tec | Tec de Monterrey Zapopan | Tec | Av. General Ramón Corona 2514, Zapopan",
+      "coordinates": [
+        -103.455042295,
+        20.734908943
+      ]
+    }
+  ]
+}

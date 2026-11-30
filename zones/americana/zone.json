@@ -1,0 +1,122 @@
+{
+  "id": "americana",
+  "name": "Americana",
+  "order": 80,
+  "places": [
+    {
+      "id": "expiatorio",
+      "label": "Templo Expiatorio",
+      "base": "expiatorio",
+      "name": "Templo Expiatorio",
+      "zone": "Americana",
+      "note": "La fachada neogótica abre hacia la plaza del Expiatorio.",
+      "coordinates": [
+        -103.358837746,
+        20.673691508
+      ]
+    },
+    {
+      "id": "parque-revolucion",
+      "name": "Parque de la Revolución",
+      "short": "Parque Rojo",
+      "label": "Parque de la Revolución · Parque Rojo",
+      "kind": "Parque",
+      "coordinates": [
+        -103.35572,
+        20.67518
+      ],
+      "sectors": [
+        [
+          [
+            -103.3549851,
+            20.6755993
+          ],
+          [
+            -103.3549782,
+            20.6750464
+          ],
+          [
+            -103.3549936,
+            20.6750247
+          ],
+          [
+            -103.3550122,
+            20.6750189
+          ],
+          [
+            -103.3564445,
+            20.6749966
+          ],
+          [
+            -103.3564374,
+            20.6755809
+          ],
+          [
+            -103.3549851,
+            20.6755993
+          ]
+        ],
+        [
+          [
+            -103.3564355,
+            20.6747544
+          ],
+          [
+            -103.3549935,
+            20.6747721
+          ],
+          [
+            -103.3549917,
+            20.6741711
+          ],
+          [
+            -103.3564143,
+            20.6741438
+          ],
+          [
+            -103.3564355,
+            20.6747544
+          ]
+        ]
+      ],
+      "replacesCivic": "r18893886",
+      "bakedTrees": true,
+      "excludeThroughTraffic": true,
+      "note": "La avenida Juárez separa los dos jardines del Parque Rojo. En la esquina con Federalismo se conectan las líneas 1 y 2 del tren.",
+      "alias": "Parque Rojo | Parque Revolución | Parque de la Revolución | Jardín de la Revolución | Parque Barragán",
+      "keepBuildingsAt": [
+        [
+          -103.3555783,
+          20.67508325
+        ],
+        [
+          -103.35556295,
+          20.67466856
+        ]
+      ],
+      "top": 7,
+      "overviewHeight": 21,
+      "art": {
+        "file": "parque-rojo.webp",
+        "thumbnail": "parque-rojo-mini.webp",
+        "plate": [
+          -939.107,
+          616.008,
+          216.5,
+          147.625
+        ],
+        "credit": "Parque de la Revolución · Dibujo del atlas sobre geometría © colaboradores de OpenStreetMap (ODbL). Arbolado interpretado con la ortofoto de Catastro del Estado de Jalisco, preparada por el IIEG (2017, CC BY 4.0)."
+      },
+      "busShelters": [
+        [
+          -103.35580255,
+          20.674978
+        ],
+        [
+          -103.35626808,
+          20.67495932
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "independencia",
+  "name": "Independencia",
+  "order": 100,
+  "places": [
+    {
+      "id": "jalisco",
+      "label": "Estadio Jalisco",
+      "base": "jalisco",
+      "name": "Estadio Jalisco",
+      "zone": "Independencia",
+      "note": "El óvalo de las gradas rodea la cancha en la colonia Independencia.",
+      "coordinates": [
+        -103.328131511,
+        20.705007476
+      ]
+    },
+    {
+      "id": "toros",
+      "label": "Plaza de Toros Nuevo Progreso",
+      "base": "toros",
+      "name": "Plaza de Toros Nuevo Progreso",
+      "zone": "Independencia",
+      "note": "El ruedo forma un segundo gran círculo al sur del Estadio Jalisco.",
+      "coordinates": [
+        -103.325296107,
+        20.702023486
+      ]
+    }
+  ]
+}
