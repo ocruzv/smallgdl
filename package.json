@@ -13,6 +13,7 @@
     "build": "node scripts/build.mjs",
     "build:server": "node scripts/build.mjs --live-flights",
     "start": "node server/start.mjs",
+    "centro:hornear": "node tools/centro/hornear.mjs",
     "assets:import": "node scripts/assets.mjs",
     "zone:new": "node scripts/new-zone.mjs",
     "validate": "node scripts/validate.mjs",

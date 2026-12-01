@@ -55,6 +55,24 @@ export async function buildAtlas({
       artwork.set(key, await emit("", "." + asset.file.split(".").at(-1), data));
     }
   }
+  if (collections.some((zone) => zone.id === "centro-historico")) {
+    const plates = join(zones, "centro-historico", "mosaicos");
+    const replacements = JSON.parse(await readFile(join(plates, "indice.json"), "utf8"));
+    const originals = new Map(art.tiles.map((tile) => [tile.x + "," + tile.y, tile]));
+    for (const { x, y, file } of replacements.tiles) {
+      const key = x + "," + y;
+      const tile = originals.get(key);
+      if (!tile || !/^cuadro-[0-9]+-[0-9]+-[a-f0-9]{12}\.webp$/.test(file))
+        throw Error("Mosaico del Centro inválido o duplicado en " + key);
+      tile.image = await emit("", ".webp", await readFile(join(plates, file)));
+      originals.delete(key);
+    }
+    const decks = new Set(replacements.bridges);
+    for (const crossing of scene.crossings) if (decks.has(crossing.id)) crossing.paintedDeck = true;
+    art.metro.depth = await emit("relieve-", ".bin", await readFile(join(plates, "profundidad.bin")));
+    if (!/^panorama-[a-f0-9]{12}\.webp$/.test(replacements.panorama)) throw Error("Panorama del Centro inválido");
+    art.overview = await emit("", ".webp", await readFile(join(plates, replacements.panorama)));
+  }
   applyZones(collections, scene, art.metro, artwork);
   const pack = (object) => gzipSync(JSON.stringify(object), { level: 7 });
   const config = {

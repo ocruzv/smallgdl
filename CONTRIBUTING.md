@@ -39,3 +39,7 @@ Las coordenadas van en orden **longitud, latitud**. Usa identificadores estables
 3. Prueba la búsqueda por nombre y alias, el selector y una entrada directa como `/#lugar=patio-de-prueba`. Comprueba el contacto con la calle y los edificios vecinos al acercarte y alejarte. Una captura de contexto y otra de detalle ayudan a revisar la contribución.
 
 Con la ciudad completa corriendo y Chrome instalado, `npm run test:browser -- http://127.0.0.1:5173/` comprueba el zoom, la búsqueda y los enlaces directos en dos tamaños de pantalla. Agrega el id de tu lugar al final para incluirlo en el recorrido. Puedes indicar otro ejecutable Chromium mediante `BROWSER_PATH`.
+
+## Ilustrar el primer cuadro
+
+Para cambiar un frente comercial, los materiales de una manzana o las plazas entre la Catedral y el Cabañas, usa el taller del Centro. [Preparación y fuentes](tools/centro/README.md)

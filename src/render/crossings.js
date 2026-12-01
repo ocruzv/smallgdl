@@ -1,5 +1,6 @@
+import { plazaDeck } from "../places/plaza-tapatia.js";
 import { clamp, length, lerp, plane, scene, viewport } from "../core/viewport.js";
-import { outlineBounds, visibleBox } from "../tiles/metropolis.js";
+import { inRing, outlineBounds, visibleBox } from "../tiles/metropolis.js";
 import { cameraPoint, polygon, screenTransform, segment } from "./geometry.js";
 import { areaOnScreen } from "./architecture.js";
 import { overlapsView } from "../places/civic.js";
@@ -157,7 +158,9 @@ function drawGrades() {
   if (viewport.camera.z < 0.3 || viewport.fastTransit) return;
   const box = visibleBox(38),
     zoom = viewport.camera.z;
-  const features = gradeWays.filter((g) => overlapsView(g.bounds, box) && (zoom > 0.78 || g.w >= 7));
+  const features = gradeWays.filter(
+    (g) => !g.paintedDeck && !g.underPlaza && overlapsView(g.bounds, box) && (zoom > 0.78 || g.w >= 7),
+  );
   viewport.city.save();
   screenTransform(viewport.city);
   viewport.city.lineJoin = "round";
@@ -179,6 +182,7 @@ export function initCrossingState() {
       const key = endKey(g, p);
       gradeEnds.set(key, 1 + (gradeEnds.get(key) || 0));
     }
+    g.underPlaza = g.k === "t" && g.kind === "service" && g.p.every(([x, y]) => inRing(x, y, plazaDeck));
     g.bounds = outlineBounds(g.p);
     const [l, b, r, t] = g.bounds;
     for (let i = Math.floor((l - 15) / 128); i <= Math.floor((r + 15) / 128); i++) {

@@ -1,3 +1,4 @@
+import { plazaDeck } from "../places/plaza-tapatia.js";
 import {
   busLayer,
   clamp,
@@ -142,6 +143,20 @@ function drawNetwork() {
     const near = z >= 0.92,
       railGroup = group.startsWith("L");
     const masked = near && !railGroup ? streetRoute(group) : null;
+    viewport.city.save();
+    if (group === "MC" && near && !selected && !transitState.networkWide) {
+      // At street scale the square covers the tunnel. Network views still show the full route.
+      const clip = new Path2D();
+      const halfWidth = viewport.width / (2 * z), halfHeight = viewport.height / (2 * z);
+      clip.rect(viewport.camera.x - halfWidth, viewport.camera.y - halfHeight, 2 * halfWidth, 2 * halfHeight);
+      plazaDeck.forEach((point, i) => {
+        const [u, v] = plane(point);
+        if (i) clip.lineTo(u, v);
+        else clip.moveTo(u, v);
+      });
+      clip.closePath();
+      viewport.city.clip(clip, "evenodd");
+    }
     for (const kind of ["s", "v", "u"]) {
       if (near && railGroup && kind !== "u") continue;
       const path = masked && kind === "s" ? masked : shapes[kind];
@@ -155,6 +170,7 @@ function drawNetwork() {
       viewport.city.lineWidth = (baseWidth + (selected ? 1.05 : 0)) / z;
       viewport.city.stroke(path);
     }
+    viewport.city.restore();
   }
   viewport.city.restore();
   if (!transitState.showStops) return;
