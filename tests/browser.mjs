@@ -18,7 +18,7 @@ try {
     await page.goto(base, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => document.querySelector("#scale-bar")?.style.width);
     await page.waitForLoadState("networkidle");
-    const { region, elevations, streetIndex, landmark } = await page.evaluate(async () => {
+    const { region, elevations, streetIndex, landmark, landings, fullTiles } = await page.evaluate(async () => {
       const config = JSON.parse(document.querySelector("#atlas-config").textContent);
       const unpack = async (path) =>
         new Response((await fetch(path)).body.pipeThrough(new DecompressionStream("gzip"))).json();
@@ -26,14 +26,29 @@ try {
       const absolute = (path) => new URL(path, location.href).href;
       return {
         streetIndex: absolute(scene.streetIndex),
+        landings: art.landings.map((p) => absolute(p.src)),
+        fullTiles: art.tiles.flatMap((t) => [t.compact, t.image].filter(Boolean).map(absolute)),
         region: absolute(art.metro.overview),
-        elevations: scene.topography.grids.map((g) => absolute(g.samples)),
+        elevations: scene.topography.grids.flatMap((g) =>
+          [g.samples, g.coarse?.samples, ...Object.values(g.patches || {}).map((p) => p.samples)]
+            .filter(Boolean)
+            .map(absolute),
+        ),
         landmark: "cerro-del-cuatro",
       };
     });
     assert.ok(
       !files.has(region) && !elevations.some((f) => files.has(f)),
       "La llegada a la Catedral descargó recursos del panorama o del relieve lejano",
+    );
+    assert.equal(
+      landings.filter((url) => files.has(url)).length,
+      1,
+      "La Catedral debe usar un solo encuadre de llegada",
+    );
+    assert.ok(
+      !fullTiles.some((url) => files.has(url)),
+      "El vuelo solicitó una lámina completa ajena al encuadre",
     );
     assert.ok(!files.has(streetIndex), "El callejero se descargó antes de abrir Buscar");
     await page.locator("[data-panel=buscar]").click();

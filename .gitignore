@@ -5,3 +5,5 @@ dist/
 *.zip
 .DS_Store
 /guadalajara-isometrica.html
+__pycache__/
+.ruff_cache/

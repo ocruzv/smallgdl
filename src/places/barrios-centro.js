@@ -1,6 +1,8 @@
+import coverage from "../../data/coverage.json" with { type: "json" };
+import { cityRadius } from "../core/projection.js";
 // East and north in the atlas metre grid, using the surveyed Catedral footprint as the origin of the radius.
 export const cathedralCentre = [-425.61, 31.84];
-export const neighbourhoodRadius = 5000;
+export const neighbourhoodRadius = cityRadius;
 export function withinCentre(x, y) {
   return (x - cathedralCentre[0]) ** 2 + (y - cathedralCentre[1]) ** 2 <= neighbourhoodRadius ** 2;
 }
@@ -11,7 +13,8 @@ export function frontageIndex(rows) {
 
 export function neighbourhoodFront(index, point, seed, height, use) {
   const [x, y] = point;
-  if (!withinCentre(x, y) || use === 5) return null;
+  if (Math.hypot(x - cathedralCentre[0], y - cathedralCentre[1]) > coverage.surroundingsMetres || use === 5)
+    return null;
   const shop = index.get(Math.round(x * 2) + "," + Math.round(y * 2));
   // Housing stocks on the west side include the larger turn-of-the-century and Art Deco houses.
   // Farther east and south, use narrower, simpler fronts mixed with masonry workshops.

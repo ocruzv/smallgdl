@@ -3,6 +3,7 @@ import { plane, cosine, sine, tilt, rise } from "./projection.js";
 const viewport = {
   cityCanvas: undefined,
   city: undefined,
+  baking: false,
   width: undefined,
   height: undefined,
   dpr: undefined,

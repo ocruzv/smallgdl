@@ -1,3 +1,5 @@
+import { splitTerrain } from "./terrain-tiles.mjs";
+import { applyMetropolitanAssets } from "./metropolitan-assets.mjs";
 import { plane } from "../src/core/projection.js";
 import { build } from "esbuild";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -63,7 +65,7 @@ export async function buildAtlas({
   if (collections.some((zone) => zone.id === "centro-historico")) {
     const centreDir = join(zones, "centro-historico");
     const plates = join(centreDir, "mosaicos");
-    const edits = JSON.parse(await readFile(join(centreDir, "edificios-5km.json"), "utf8"));
+    const edits = JSON.parse(await readFile(join(centreDir, "edificios-metro.json"), "utf8"));
     for (const [key, changes] of Object.entries(edits)) {
       const cell = art.metro.cells[key];
       if (!cell?.[0]) throw Error("Falta la celda metropolitana " + key);
@@ -147,13 +149,60 @@ export async function buildAtlas({
     const mask = samples.subarray(3 * grid.w * grid.h);
     if (mask.length !== grid.mw * grid.mh) throw Error("Máscara de relieve incompleta");
     grid.mask = mask.toString("base64");
+    await splitTerrain(grid, samples, (data) => emit("relieve-", ".bin", data));
   }
   art.metro.depth = await splitDepth(await readFile(depthSource), (data) => emit("profundidad-", ".bin", data));
   scene.streetIndex = await emit("calles-", ".bin", pack(scene.streets));
   delete scene.streets;
-  await splitSpatialGroups(scene, art.metro, (cells) => emit("barrio-", ".bin", pack(cells)));
+  const regionalDir = join(root, "data/metropolis");
+  art.metro.art["fachadas-metropolitanas"] = await emit(
+    "",
+    ".webp",
+    await readFile(join(regionalDir, "fachadas.webp")),
+  );
+  art.metro.art["entorno-red"] = await emit("", ".webp", await readFile(join(regionalDir, "valle.webp")));
+  art.metro.valleyBounds = [-26624, -34816, 25600, 25600];
+  for (const [field, file] of Object.entries({
+    overview: "ciudad.webp",
+    arrivalOverview: "llegada.webp",
+    valleyOverview: "valle-oblicuo.webp",
+  }))
+    art.metro[field] = await emit("", ".webp", await readFile(join(regionalDir, file)));
+  for (const [field, folder] of [
+    ["panoramaExterior", "panorama"],
+    ["panoramaLejano", "panorama-lejano"],
+  ]) {
+    const files = JSON.parse(await readFile(join(regionalDir, folder, "indice.json")));
+    art.metro[field] = Object.fromEntries(
+      await Promise.all(
+        Object.entries(files).map(async ([key, file]) => [
+          key,
+          await emit("", ".webp", await readFile(join(regionalDir, folder, file))),
+        ]),
+      ),
+    );
+  }
+  art.metro.art["muestras-cubiertas"] = await emit(
+    "",
+    ".webp",
+    await readFile(join(regionalDir, "cubiertas.webp")),
+  );
+  art.metro.art["entorno-mini"] = await emit("", ".webp", await readFile(join(regionalDir, "valle-mini.webp")));
+  const miniDir = join(regionalDir, "miniaturas");
+  for (const [name, file] of Object.entries(JSON.parse(await readFile(join(miniDir, "indice.json")))))
+    if (!art.metro.art[name])
+      art.metro.art[name] = await emit("", ".webp", await readFile(join(miniDir, file)));
+  const soilDir = join(regionalDir, "suelo");
+  const soil = JSON.parse(await readFile(join(soilDir, "indice.json")));
+  for (const [key, name] of Object.entries(soil.files))
+    soil.files[key] = await emit("", ".webp", await readFile(join(soilDir, name)));
+  art.metro.valleyTiles = soil;
+  const outskirts = await applyMetropolitanAssets(art.metro, regionalDir, target, emit);
+  await splitSpatialGroups(scene, art.metro, (cells) => emit("barrio-", ".bin", pack(cells)), outskirts);
   const config = {
     arrivalCentre: plane(scene.landmarks.cathedral),
+    poster:
+      "data:image/webp;base64," + (await readFile(join(regionalDir, "primer-vistazo.webp"))).toString("base64"),
     scene: await emit("scene-data-", ".bin", pack(scene)),
     art: await emit("art-inputs-", ".bin", pack(art)),
     liveFlights,

@@ -5,12 +5,15 @@ import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
-import { assetsDir, zonesDir } from "../../../scripts/paths.mjs";
+import { assetsDir, zonesDir, root } from "../../../scripts/paths.mjs";
 import { atomicFile, digest, lock } from "../../../scripts/assets.mjs";
 
 const base = process.argv[2] || "http://127.0.0.1:5173/";
 const pack = JSON.parse(gunzipSync(await readFile(join(assetsDir, lock.art))));
-const out = join(zonesDir, "centro-historico", "panorama-barrios");
+const outer = process.argv.includes("--exterior");
+const out = outer
+  ? join(root, "data/metropolis/panorama")
+  : join(zonesDir, "centro-historico", "panorama-barrios");
 const { outputFiles } = await build({
   entryPoints: [fileURLToPath(new URL("./panorama.js", import.meta.url))],
   bundle: true,
@@ -42,11 +45,14 @@ try {
   await page.goto(base + "#vista=0,0,1.6", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => globalThis.readyToPaint?.(), null, { polling: 50 });
   const patches = {};
-  for (const [key, src] of Object.entries(pack.metro.panoramaTiles)) {
+  const tiles = outer
+    ? Object.fromEntries(Array.from({ length: 32 * 21 }, (_, n) => [(n % 32) + "_" + Math.floor(n / 32), null]))
+    : pack.metro.panoramaTiles;
+  for (const [key, src] of Object.entries(tiles)) {
     const [i, j] = key.split("_").map(Number);
     const bytes = await page.evaluate(
       ([i, j, url]) => globalThis.paintRegion(i, j, url),
-      [i, j, new URL("./atlas/" + src.split("/").at(-1), base).href],
+      [i, j, src && new URL("./atlas/" + src.split("/").at(-1), base).href],
     );
     if (!bytes) continue;
     const tile = Buffer.from(bytes, "base64");

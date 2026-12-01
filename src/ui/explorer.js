@@ -47,6 +47,7 @@ import {
   metU,
   metV,
   metropolitanOverview,
+  metro,
   regionRadius,
 } from "../tiles/metropolis.js";
 import {
@@ -254,6 +255,11 @@ let locatorCanvas;
 let locatorCtx;
 let locatorBackground = null;
 function locatorRect() {
+  if (
+    !transitState.networkWide &&
+    Math.hypot(viewport.camera.x - metU, (viewport.camera.y - metV) / tilt) > regionRadius * 0.87
+  )
+    return [-25080, -16330, 51200, 33600];
   if (!transitState.networkWide) return [metU - 11200, metV - 7250, 22400, 14500];
   const [l, t, r, b] = projectedBounds,
     scale = Math.max((r - l + 2700) / 300, (b - t + 2200) / 188);
@@ -266,11 +272,12 @@ function drawLocator() {
     ch = locatorCanvas.height;
   const wide = transitState.networkWide;
   const overview = [arrivalOverview, metropolitanOverview].find((image) => decodedPictures.has(image));
-  const surroundings = wide ? metPictures["entorno-red"] : null;
+  const surroundings = wide || w === 51200 ? metPictures["entorno-mini"] : null;
   const outer = decodedPictures.has(surroundings) ? surroundings : null;
   if (
     !locatorBackground ||
     locatorBackground.wide !== wide ||
+    locatorBackground.w !== w ||
     locatorBackground.overview !== overview ||
     locatorBackground.outer !== outer
   ) {
@@ -286,7 +293,8 @@ function drawLocator() {
     if (outer) {
       ctx.save();
       ctx.transform(cosine, sine * tilt, -sine, cosine * tilt, 0, 0);
-      ctx.drawImage(outer, -25000, -20000, 48000, 54000);
+      const [west, south, east, north] = metro.valleyBounds;
+      ctx.drawImage(outer, west, -north, east - west, north - south);
       ctx.restore();
     }
     if (overview) {
@@ -303,7 +311,7 @@ function drawLocator() {
         ctx.lineWidth = (w / cw) * 1.6;
         for (const path of Object.values(paths)) ctx.stroke(path);
       }
-    locatorBackground = { canvas: bg, wide, overview, outer };
+    locatorBackground = { canvas: bg, wide, w, overview, outer };
   }
   const ctx = locatorCtx;
   ctx.drawImage(locatorBackground.canvas, 0, 0);

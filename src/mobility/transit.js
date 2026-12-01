@@ -1,3 +1,4 @@
+import { paintValley } from "../tiles/valley-ground.js";
 import { plazaDeck } from "../places/plaza-tapatia.js";
 import {
   busLayer,
@@ -17,7 +18,6 @@ import { closePanel, stopTour } from "../ui/explorer.js";
 import { glide, showTip, updateSelection } from "../core/navigation.js";
 import {
   highEnoughToSee,
-  metPictures,
   metroClip,
   metroOrigin,
   regionRadius,
@@ -103,12 +103,10 @@ function fullNetwork() {
   });
 }
 function drawOuterGround() {
-  const img = metPictures["entorno-red"];
-  if (!img?.naturalWidth) return;
   viewport.city.save();
   groundTransform(viewport.city);
   viewport.city.scale(1, -1);
-  viewport.city.drawImage(img, -25000, -20000, 48000, 54000);
+  paintValley(viewport.city);
   viewport.city.restore();
   if (viewport.camera.z >= 0.92) {
     const [l, b, r, t] = visibleBox(30);
@@ -147,7 +145,8 @@ function drawNetwork() {
     if (group === "MC" && near && !selected && !transitState.networkWide) {
       // At street scale the square covers the tunnel. Network views still show the full route.
       const clip = new Path2D();
-      const halfWidth = viewport.width / (2 * z), halfHeight = viewport.height / (2 * z);
+      const halfWidth = viewport.width / (2 * z),
+        halfHeight = viewport.height / (2 * z);
       clip.rect(viewport.camera.x - halfWidth, viewport.camera.y - halfHeight, 2 * halfWidth, 2 * halfHeight);
       plazaDeck.forEach((point, i) => {
         const [u, v] = plane(point);

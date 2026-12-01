@@ -1,3 +1,4 @@
+import coverage from "../../data/coverage.json" with { type: "json" };
 import { clamp, frame, length, plane, rise, scene, tilt, viewport } from "../core/viewport.js";
 import {
   inRing,
@@ -696,20 +697,23 @@ function civicTrees() {
     }));
 }
 function outsideCivic() {
+  const [l, b, r, t] = visibleBox(),
+    radius = coverage.surroundingsMetres;
+  if (
+    [
+      [l, b],
+      [l, t],
+      [r, b],
+      [r, t],
+    ].every((p) => length(p, metroOrigin) < radius)
+  )
+    return;
   viewport.city.save();
   screenTransform(viewport.city);
   viewport.city.beginPath();
   viewport.city.rect(0, 0, viewport.width, viewport.height);
   const [x, y] = cameraPoint(metroOrigin);
-  viewport.city.ellipse(
-    x,
-    y,
-    regionRadius * viewport.camera.z,
-    regionRadius * viewport.camera.z * tilt,
-    0,
-    0,
-    Math.PI * 2,
-  );
+  viewport.city.ellipse(x, y, radius * viewport.camera.z, radius * viewport.camera.z * tilt, 0, 0, Math.PI * 2);
   viewport.city.clip("evenodd");
   const edge = edgeGround();
   drawCivicGround();
@@ -771,8 +775,9 @@ function edgeGround() {
   const [l, b, r, t] = visibleBox(300),
     z = viewport.camera.z,
     objs = [];
-  const im = metPictures["entorno-parque"];
-  if (im?.naturalWidth && l < -7500 && r > -13700 && b < 2600 && t > -3500) {
+  const nearPark = l < -7500 && r > -13700 && b < 2600 && t > -3500;
+  const im = nearPark && metPictures[z < 0.65 ? "mini-entorno-parque" : "entorno-parque"];
+  if (im?.naturalWidth) {
     viewport.city.save();
     groundTransform(viewport.city);
     viewport.city.scale(1, -1);

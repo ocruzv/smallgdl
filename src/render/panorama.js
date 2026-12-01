@@ -13,43 +13,40 @@ import { cameraPoint } from "./geometry.js";
 
 let panoramaTilesSeen;
 let panoramaPass = 0;
-function drawPanoramaTiles() {
+const panoramaLevels = {
+  city: ["panoramaTiles", -10680, -6730, 800, 26, 17, 0.4, 1.85],
+  outer: ["panoramaExterior", -25080, -16330, 1600, 31, 20, 0.36, 1.4],
+  valley: ["panoramaLejano", -25080, -16330, 3200, 15, 10, 0.11, 0.56],
+};
+function drawPanoramaTiles(level = "city") {
+  const [field, left, top, span, maxX, maxY, zMin, zMax] = panoramaLevels[level];
   const z = viewport.camera.z,
-    sources = metro.panoramaTiles;
-  if (!sources || z < 0.2 || z > 1.85) return;
-  const scale = 0.64,
-    step = 512,
-    left = -10680,
-    top = -6730;
-  const x0 = Math.max(0, Math.floor(((viewport.camera.x - viewport.width / (2 * z) - left) * scale) / step));
-  const y0 = Math.max(0, Math.floor(((viewport.camera.y - viewport.height / (2 * z) - top) * scale) / step));
-  const x1 = Math.min(26, Math.floor(((viewport.camera.x + viewport.width / (2 * z) - left) * scale) / step));
-  const y1 = Math.min(17, Math.floor(((viewport.camera.y + viewport.height / (2 * z) - top) * scale) / step));
+    sources = metro[field];
+  if (!sources || z < zMin || z > zMax) return;
+  const x0 = Math.max(0, Math.floor((viewport.camera.x - viewport.width / (2 * z) - left) / span));
+  const y0 = Math.max(0, Math.floor((viewport.camera.y - viewport.height / (2 * z) - top) / span));
+  const x1 = Math.min(maxX, Math.floor((viewport.camera.x + viewport.width / (2 * z) - left) / span));
+  const y1 = Math.min(maxY, Math.floor((viewport.camera.y + viewport.height / (2 * z) - top) / span));
   panoramaPass++;
   viewport.city.save();
-  viewport.city.globalAlpha *= Math.min(1, Math.max(0, (z - 0.2) / 0.12));
+  viewport.city.globalAlpha *= Math.min(1, Math.max(0, (z - zMin) / (zMin * 0.3)));
   for (let j = y0; j <= y1; j++)
     for (let i = x0; i <= x1; i++) {
       const key = i + "_" + j,
         source = sources[key];
       if (!source) continue;
-      let tile = panoramaTilesSeen.get(key);
+      let tile = panoramaTilesSeen.get(source);
       if (!tile) {
         if (viewport.fastTransit) continue;
         tile = {
           img: loadPicture(source),
           pass: panoramaPass,
         };
-        panoramaTilesSeen.set(key, tile);
+        panoramaTilesSeen.set(source, tile);
       }
       tile.pass = panoramaPass;
       if (tile.img.complete && tile.img.naturalWidth) {
-        placeRaster(tile.img, [
-          left + (i * step) / scale,
-          top + (j * step) / scale,
-          tile.img.naturalWidth / scale,
-          tile.img.naturalHeight / scale,
-        ]);
+        placeRaster(tile.img, [left + i * span, top + j * span, span, span]);
       }
     }
   viewport.city.restore();

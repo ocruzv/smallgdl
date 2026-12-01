@@ -1,5 +1,6 @@
 import {
   regionImage,
+  loadPicture,
   inRing,
   metro,
   metroCell,
@@ -12,6 +13,7 @@ import {
   visibleBox,
 } from "../tiles/metropolis.js";
 import { clamp, plane, scene, viewport } from "../core/viewport.js";
+import { touchesOuterGround } from "../places/overlays.js";
 import { drawPanoramaTiles } from "./panorama.js";
 import { drawLazaroCardenas, placeInView, replacedByLandmark, universityImage } from "../places/venues.js";
 import { cameraPoint, groundTransform, max, min, path, screenTransform } from "./geometry.js";
@@ -34,10 +36,10 @@ import {
 import { drawTrackBeds } from "../mobility/transit.js";
 import { drawGrades, matuteCentre, matuteTowers } from "./crossings.js";
 
+let valleyOverview;
 function regionalBase() {
   tileState.metroTick++;
   viewport.city.save();
-  metroClip(viewport.city);
   const z = viewport.camera.z,
     pointBox = visibleBox(),
     cull = visibleBox(240);
@@ -51,9 +53,26 @@ function regionalBase() {
     pointBox[2] < max[0] - 8 &&
     pointBox[3] < max[1] - 8;
   // At street scale the orthophoto and buildings cover the panorama; medium tiles take over above 0.32.
-  const base = regionImage(!isCore && !viewport.fastTransit && z >= 0.13 && z < 0.32);
-  placeRaster(base, [-10680, -6730, 5368 / 0.256, 3540 / 0.256]);
-  if (!isCore) drawPanoramaTiles();
+  if (!viewport.baking) {
+    const base = regionImage();
+    const outer = !isCore && touchesOuterGround();
+    if (outer && z <= 0.55 && !viewport.fastTransit) {
+      valleyOverview ??= loadPicture(metro.valleyOverview);
+      placeRaster(valleyOverview, [-25080, -16330, 51200, 33600]);
+    }
+    viewport.city.save();
+    metroClip(viewport.city);
+    placeRaster(base, [-10680, -6730, 5368 / 0.256, 3540 / 0.256]);
+    viewport.city.restore();
+    if (!isCore) {
+      drawPanoramaTiles("valley");
+      if (outer) drawPanoramaTiles("outer");
+      viewport.city.save();
+      metroClip(viewport.city);
+      drawPanoramaTiles();
+      viewport.city.restore();
+    }
+  }
   const cells = [];
   let objects = [];
   if (close && !isCore) {

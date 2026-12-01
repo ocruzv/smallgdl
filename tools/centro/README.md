@@ -17,13 +17,13 @@ Las huellas, patios, trazos viales y superficies usan el material cartográfico 
 
 La guía arquitectónica de Jalisco documenta los portales históricos. La galería municipal de Plaza Tapatía orienta los colores, los andadores y las fachadas que miran a la explanada. El Magno Centro Joyero utiliza su propia huella y una elevación ilustrada con vanos verticales. [Guía arquitectónica de Jalisco](https://sc.jalisco.gob.mx/sites/sc.jalisco.gob.mx/files/guia_arquitectonica1.pdf#page=31) · [Galería de Plaza Tapatía](https://tequiero.guadalajara.gob.mx/lugares/plaza-tapatia) · [Magno Centro Joyero](https://magnocentrojoyero.com/contacto.php) · [Huella en OpenStreetMap](https://www.openstreetmap.org/way/165212182)
 
-## Barrios a 5 km de la Catedral
+## Barrios a 10 km de la Catedral
 
 El límite se mide sobre el suelo desde el centro de la Catedral. Dentro del mosaico histórico se pintan paredes y azoteas al preparar la lámina. En las manzanas metropolitanas se elige entre veinte alzados de casas, talleres, naves, departamentos y comercios. Los frentes comerciales se eligen por proximidad a un lugar cartografiado. Su aspecto es una interpretación. Un patio o una medianera conserva su tratamiento propio.
 
 1. Para regenerar la selección de comercios y los paseos, instala PyArrow, NumPy y Shapely 2. Ejecuta `python3 tools/centro/barrios/calles.py DIRECTORIO_PARQUET DIRECTORIO_ATLAS`. Los archivos de Overture que necesita son `places.parquet` y `roads.parquet`.
 2. Ejecuta `npm run centro:hornear`, `npm run build` y `npm start`. Con el servidor abierto, ejecuta `node tools/centro/barrios/panorama.mjs http://127.0.0.1:5173/`. Si el paquete está fuera de `.atlas`, conserva la variable `ATLAS_ASSETS_DIR` al preparar los mosaicos.
-3. Vuelve a compilar para incorporar los mosaicos nuevos. El panorama usa el mismo pintor que la vista cercana. Hasta dos kilómetros de la Catedral, los peatones recorren tramos ilustrativos de banqueta trazados a partir de calles públicas, recortados contra calzadas, edificios y andadores existentes.
+3. Vuelve a compilar para incorporar los mosaicos nuevos. El panorama usa el mismo pintor que la vista cercana. Hasta diez kilómetros de la Catedral, los peatones recorren tramos ilustrativos de banqueta trazados a partir de calles públicas, recortados contra calzadas, edificios y andadores existentes.
 
 El taller prepara una miniatura del Centro y dos resoluciones por mosaico. Ambas conservan el margen de la lámina original. El visor elige según el zoom y la densidad de píxeles de la pantalla. La preparación de los datos de árboles, coches y edificios periféricos se hace durante la compilación en grupos de 2.048 km por lado.
 

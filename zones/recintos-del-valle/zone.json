@@ -1,0 +1,386 @@
+{
+  "id": "recintos-del-valle",
+  "name": "Recintos del valle",
+  "order": 74,
+  "places": [
+    {
+      "id": "estadio-akron",
+      "name": "Estadio Akron",
+      "short": "Estadio Akron",
+      "zone": "Zapopan",
+      "kind": "Arquitectura",
+      "coordinates": [
+        -103.4626718,
+        20.6818469
+      ],
+      "ring": [
+        [
+          -103.4638065,
+          20.6820707
+        ],
+        [
+          -103.4637781,
+          20.6816289
+        ],
+        [
+          -103.4636983,
+          20.6812641
+        ],
+        [
+          -103.4635921,
+          20.680978
+        ],
+        [
+          -103.4635098,
+          20.6808392
+        ],
+        [
+          -103.4633725,
+          20.6806976
+        ],
+        [
+          -103.4632455,
+          20.6806226
+        ],
+        [
+          -103.4630675,
+          20.6805573
+        ],
+        [
+          -103.4629075,
+          20.6805372
+        ],
+        [
+          -103.4626605,
+          20.6805386
+        ],
+        [
+          -103.4623945,
+          20.6805737
+        ],
+        [
+          -103.4621355,
+          20.6806468
+        ],
+        [
+          -103.4620115,
+          20.6806979
+        ],
+        [
+          -103.4618875,
+          20.6807547
+        ],
+        [
+          -103.4617635,
+          20.6808488
+        ],
+        [
+          -103.4616715,
+          20.680963
+        ],
+        [
+          -103.4615885,
+          20.681091
+        ],
+        [
+          -103.4615305,
+          20.6812767
+        ],
+        [
+          -103.4615305,
+          20.6816819
+        ],
+        [
+          -103.4615725,
+          20.6820119
+        ],
+        [
+          -103.4616245,
+          20.6822591
+        ],
+        [
+          -103.4616955,
+          20.6824925
+        ],
+        [
+          -103.4617835,
+          20.6826468
+        ],
+        [
+          -103.4618975,
+          20.682781
+        ],
+        [
+          -103.4621475,
+          20.6829215
+        ],
+        [
+          -103.4624585,
+          20.6829818
+        ],
+        [
+          -103.4627645,
+          20.6829642
+        ],
+        [
+          -103.4630285,
+          20.6829203
+        ],
+        [
+          -103.4632535,
+          20.6828488
+        ],
+        [
+          -103.4634405,
+          20.682761
+        ],
+        [
+          -103.4635935,
+          20.6826405
+        ],
+        [
+          -103.4637095,
+          20.6824736
+        ],
+        [
+          -103.4637745,
+          20.6822855
+        ],
+        [
+          -103.4638065,
+          20.6820707
+        ]
+      ],
+      "top": 29,
+      "alias": "Estadio Chivas | Estadio Guadalajara | Estadio Omnilife",
+      "note": "La cubierta blanca del estadio se levanta sobre un talud verde junto a El Bajío.",
+      "art": {
+        "file": "estadio-akron.webp",
+        "thumbnail": "estadio-akron-mini.webp",
+        "plate": [
+          -9634.185,
+          5156.384,
+          274.66,
+          200.648
+        ],
+        "credit": "Ilustración de Small GDL interpretada sobre la huella del edificio. Referencias de OpenStreetMap, Estadio Akron y ortofoto de referencia de Esri World Imagery."
+      },
+      "overviewHeight": 30
+    },
+    {
+      "id": "centro-cultural-el-refugio",
+      "name": "Centro Cultural El Refugio",
+      "short": "El Refugio",
+      "zone": "Tlaquepaque",
+      "kind": "Arquitectura",
+      "coordinates": [
+        -103.3131766,
+        20.6423693
+      ],
+      "ring": [
+        [
+          -103.3129703,
+          20.6419137
+        ],
+        [
+          -103.3127218,
+          20.6419138
+        ],
+        [
+          -103.3127221,
+          20.6427737
+        ],
+        [
+          -103.3136582,
+          20.6427734
+        ],
+        [
+          -103.3136581,
+          20.6424898
+        ],
+        [
+          -103.3136313,
+          20.6424898
+        ],
+        [
+          -103.3136312,
+          20.6422488
+        ],
+        [
+          -103.3136446,
+          20.6422488
+        ],
+        [
+          -103.3136446,
+          20.6422348
+        ],
+        [
+          -103.3135963,
+          20.6422348
+        ],
+        [
+          -103.3135963,
+          20.6421811
+        ],
+        [
+          -103.3136473,
+          20.6421811
+        ],
+        [
+          -103.3136472,
+          20.6419275
+        ],
+        [
+          -103.3135684,
+          20.6419276
+        ],
+        [
+          -103.3135685,
+          20.6421058
+        ],
+        [
+          -103.3134327,
+          20.6421058
+        ],
+        [
+          -103.3134327,
+          20.6419763
+        ],
+        [
+          -103.3133388,
+          20.6419763
+        ],
+        [
+          -103.3133388,
+          20.6420757
+        ],
+        [
+          -103.3131645,
+          20.6420758
+        ],
+        [
+          -103.3131645,
+          20.6420381
+        ],
+        [
+          -103.3131259,
+          20.6420381
+        ],
+        [
+          -103.3131258,
+          20.6419754
+        ],
+        [
+          -103.3130212,
+          20.6419754
+        ],
+        [
+          -103.3130213,
+          20.6420632
+        ],
+        [
+          -103.312907,
+          20.6420633
+        ],
+        [
+          -103.3129069,
+          20.6419804
+        ],
+        [
+          -103.3129703,
+          20.6419804
+        ],
+        [
+          -103.3129703,
+          20.6419137
+        ]
+      ],
+      "top": 8,
+      "alias": "Antiguo Hospital del Refugio | Museo Pantaleón Panduro",
+      "note": "Las galerías y los patios del antiguo hospital forman parte del conjunto cultural de Tlaquepaque.",
+      "art": {
+        "file": "centro-cultural-el-refugio.webp",
+        "thumbnail": "centro-cultural-el-refugio-mini.webp",
+        "plate": [
+          4796.266,
+          391.004,
+          136.223,
+          93.562
+        ],
+        "credit": "Ilustración de Small GDL interpretada sobre la huella del edificio. Referencias de Overture Maps y Sistema de Información Cultural de la Secretaría de Cultura."
+      }
+    },
+    {
+      "id": "parroquia-santiago-tonala",
+      "name": "Parroquia de Santiago Apóstol",
+      "short": "Santiago Apóstol",
+      "zone": "Tonalá",
+      "kind": "Arquitectura",
+      "coordinates": [
+        -103.2409565,
+        20.6235209
+      ],
+      "ring": [
+        [
+          -103.2412036,
+          20.6234255
+        ],
+        [
+          -103.2411392,
+          20.6233904
+        ],
+        [
+          -103.2409005,
+          20.6233
+        ],
+        [
+          -103.2408388,
+          20.6233603
+        ],
+        [
+          -103.240812,
+          20.623423
+        ],
+        [
+          -103.240761,
+          20.6234029
+        ],
+        [
+          -103.2407154,
+          20.6236163
+        ],
+        [
+          -103.2409649,
+          20.6236966
+        ],
+        [
+          -103.2409591,
+          20.6237578
+        ],
+        [
+          -103.2410997,
+          20.6238024
+        ],
+        [
+          -103.2412036,
+          20.6234255
+        ]
+      ],
+      "top": 26,
+      "alias": "Parroquia de Tonalá | Santiago Apóstol",
+      "note": "La torre de cantera se alza sobre las tres naves abovedadas en el centro de Tonalá.",
+      "art": {
+        "file": "parroquia-santiago-tonala.webp",
+        "thumbnail": "parroquia-santiago-tonala-mini.webp",
+        "plate": [
+          11755.317,
+          -1939.572,
+          55.96,
+          53.121
+        ],
+        "credit": "Ilustración de Small GDL interpretada sobre la huella del edificio. Referencias de OpenStreetMap, Ayuntamiento de Tonalá y referencia fotográfica de Fjarero."
+      },
+      "overviewHeight": 22
+    }
+  ]
+}

@@ -4,6 +4,8 @@ Atlas isométrico del área metropolitana de Guadalajara. Desde la Catedral se p
 
 Small GDL está inspirado en **Small SF**, el mapa de San Francisco de Ari Dutilh. Ver sus calles ilustradas en movimiento nos dio la idea de retratar Guadalajara cuadra por cuadra. [Visita Small SF](https://smallsf.com/)
 
+El tejido metropolitano se puede explorar hasta 24 km de la Catedral. Las azoteas aprovechan los vuelos municipales donde hay cobertura. En las vistas lejanas se usan mosaicos ya dibujados. El detalle de calles y edificios se descarga al visitar cada zona. [Fuentes del atlas](docs/FUENTES.md)
+
 [Explorar el mapa de Guadalajara](https://smallgdl.omarcruz.dev/)
 
 ## Correr el proyecto

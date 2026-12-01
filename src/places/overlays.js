@@ -4,7 +4,7 @@ import { length, rise, scene, tip, viewport } from "../core/viewport.js";
 import { metPictures, metro, metroOrigin, placeRaster, regionRadius, visibleBox } from "../tiles/metropolis.js";
 import { overlapsView } from "./civic.js";
 import { cameraPoint, groundTransform, screenTransform } from "../render/geometry.js";
-import { outerVenues, placeInView, universityImage } from "./venues.js";
+
 import { transitState } from "../mobility/transit.js";
 import { areaOnScreen } from "../render/architecture.js";
 
@@ -31,7 +31,7 @@ function drawTerrainPhotos(outside) {
       !overlapsView(tile.bounds, view)
     )
       continue;
-    const pic = metPictures[tile.art];
+    const pic = metPictures[viewport.camera.z < 0.75 ? "mini-" + tile.art : tile.art];
     if (!pic?.naturalWidth) continue;
     const [l, b, r, t] = tile.bounds;
     viewport.city.save();
@@ -40,13 +40,6 @@ function drawTerrainPhotos(outside) {
     viewport.city.globalAlpha = outside || tile.level === "summit" ? 1 : 0.9;
     viewport.city.drawImage(pic, l, -t, r - l, t - b);
     viewport.city.restore();
-  }
-}
-function drawOuterCampuses() {
-  // Campuses intersecting the edge get one uninterrupted illustration across the detailed-city clip.
-  for (const [key, p] of outerVenues) {
-    if (!p.outerPlate || !placeInView(key, p)) continue;
-    placeRaster(universityImage(key), metro.plates[key]);
   }
 }
 function touchesOuterGround() {
@@ -97,4 +90,4 @@ function drawSummitMasts() {
   viewport.city.restore();
 }
 
-export { drawOuterCampuses, drawSummitMasts, drawTerrainPhotos, placeLinks, touchesOuterGround };
+export { drawSummitMasts, drawTerrainPhotos, placeLinks, touchesOuterGround };

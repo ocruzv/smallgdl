@@ -5,8 +5,10 @@ import { inversePlane, plane } from "../../../src/core/projection.js";
 import { cathedralCentre, neighbourhoodRadius } from "../../../src/places/barrios-centro.js";
 import { civicView } from "../../../src/places/civic.js";
 import { regionalBase } from "../../../src/render/metropolis.js";
-import { metro, metroCells, metPictures, localGroups } from "../../../src/tiles/metropolis.js";
+import { metro, metroCells, tileState, metPictures, localGroups } from "../../../src/tiles/metropolis.js";
 
+import { drawOuterGround } from "../../../src/mobility/transit.js";
+import coverage from "../../../data/coverage.json" with { type: "json" };
 function canvas(size) {
   const c = document.createElement("canvas");
   c.width = c.height = size;
@@ -21,15 +23,18 @@ async function picture(src) {
 globalThis.readyToPaint = () => !!scene && !!metro && !!viewport.city;
 
 globalThis.paintRegion = async function (i, j, original) {
-  const left = -10680 + i * 800,
-    top = -6730 + j * 800,
-    size = 1280;
+  const outer = !original,
+    span = outer ? 1600 : 800,
+    radius = outer ? coverage.surroundingsMetres : neighbourhoodRadius;
+  const left = (outer ? -25080 : -10680) + i * span,
+    top = (outer ? -16330 : -6730) + j * span,
+    size = outer ? 2160 : 1280;
   const pixels = 512,
-    step = 800 / pixels;
+    step = span / pixels;
   const [u, v] = plane(cathedralCentre);
-  const dx = Math.max(left - u, u - left - 800, 0);
-  const dy = Math.max(top - v, v - top - 800, 0) / 0.65;
-  if (Math.hypot(dx, dy) >= neighbourhoodRadius) return null;
+  const dx = Math.max(left - u, u - left - span, 0);
+  const dy = Math.max(top - v, v - top - span, 0) / 0.65;
+  if (Math.hypot(dx, dy) >= radius) return null;
   const mask = canvas(pixels).getContext("2d"),
     data = mask.createImageData(pixels, pixels);
   const [[west, south], [east, north]] = scene.bounds;
@@ -38,7 +43,8 @@ globalThis.paintRegion = async function (i, j, original) {
     for (let x = 0; x < pixels; x++) {
       const [e, n] = inversePlane(left + (x + 0.5) * step, top + (y + 0.5) * step);
       const coreDistance = Math.max(west - e, e - east, south - n, n - north, 0);
-      const edge = neighbourhoodRadius - Math.hypot(e - cathedralCentre[0], n - cathedralCentre[1]);
+      const distance = Math.hypot(e - cathedralCentre[0], n - cathedralCentre[1]);
+      const edge = outer ? Math.min(radius - distance, distance - neighbourhoodRadius + 90) : radius - distance;
       const alpha = Math.max(0, Math.min(1, edge / 75, coreDistance / 35));
       data.data[(y * pixels + x) * 4 + 3] = Math.round(255 * alpha);
       if (alpha > 0) changed = true;
@@ -53,17 +59,20 @@ globalThis.paintRegion = async function (i, j, original) {
     height: size,
     dpr: 1,
     fastTransit: false,
+    baking: true,
   });
-  Object.assign(viewport.camera, { x: left + 400, y: top + 400, z: size / 800 });
+  Object.assign(viewport.camera, { x: left + span / 2, y: top + span / 2, z: size / span });
   const render = () => {
     viewport.city.setTransform(1, 0, 0, 1, 0, 0);
+    drawOuterGround();
     civicView();
     regionalBase();
   };
   render();
   // A downloaded cell gets a second pass once all decompressed geometries and art are ready.
-  const cells = [...metroCells.values()].filter((c) => metro.cells[c.i + "_" + c.j]?.[0]);
   await localGroups.ready();
+  render();
+  const cells = [...metroCells.values()].filter((c) => c.frame === tileState.metroTick);
   const deadline = performance.now() + 30000;
   while (cells.some((c) => !c.ready)) {
     if (performance.now() > deadline) throw Error("Celdas incompletas en " + i + "_" + j);
@@ -83,6 +92,6 @@ globalThis.paintRegion = async function (i, j, original) {
   ctx.globalCompositeOperation = "destination-in";
   ctx.drawImage(mask.canvas, 0, 0);
   ctx.globalCompositeOperation = "destination-over";
-  ctx.drawImage(await picture(original), 0, 0);
-  return result.toDataURL("image/webp", 0.92).split(",")[1];
+  if (original) ctx.drawImage(await picture(original), 0, 0);
+  return result.toDataURL("image/webp", outer ? 0.76 : 0.84).split(",")[1];
 };

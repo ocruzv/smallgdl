@@ -2,7 +2,7 @@ import { frontageIndex, neighbourhoodFront } from "../places/barrios-centro.js";
 import { centroDepth } from "./centro-depth.js";
 import { spatialGroups } from "../data/spatial-groups.js";
 import { resourceURL } from "../data/resources.js";
-import { inversePlane } from "../core/projection.js";
+import { cityRadius, inversePlane } from "../core/projection.js";
 import { queueRedraw } from "../core/navigation.js";
 import { cosine, plane, rise, scene, sine, tilt, viewport } from "../core/viewport.js";
 import { bbox, cameraPoint, max, min } from "../render/geometry.js";
@@ -30,7 +30,7 @@ let metro;
 let metroOrigin;
 let metU;
 let metV;
-const regionRadius = 10000;
+const regionRadius = cityRadius;
 const metPictures = {};
 let decodedPictures;
 function loadPicture(src, done = queueRedraw, img = new Image()) {
@@ -124,9 +124,10 @@ function outlineBounds(rr) {
 }
 function metroCell(i, j) {
   const key = i + "_" + j;
-  const source = metro.cells[key];
-  if (!source) return null;
   const detail = localGroups.get(i, j);
+  const source = metro.cells[key] || detail?.terrain;
+  if (!source) return null;
+  const local = !!detail?.terrain || !!metro.relativeCells?.[key];
   let entry = metroCells.get(key);
   if (entry) {
     entry.frame = tileState.metroTick;
@@ -148,7 +149,10 @@ function metroCell(i, j) {
     entry.photo = loadPicture(source[1], () => {
       if (metroCells.get(key) === entry) queueRedraw();
     });
-  if (!source[0]) return entry;
+  if (!source[0]) {
+    entry.ready = true;
+    return entry;
+  }
   fetch(resourceURL(source[0]))
     .then(async (response) => {
       if (!response.ok) throw Error("No se pudo cargar la manzana");
@@ -183,7 +187,8 @@ function metroCell(i, j) {
         for (let n = 0; n < num; n++) {
           const len = a[k++],
             ring = [];
-          for (let v = 0; v < len; v++) ring.push([a[k++] / 2, a[k++] / 2]);
+          for (let v = 0; v < len; v++)
+            ring.push([a[k++] / 2 + (local ? i * 512 : 0), a[k++] / 2 + (local ? j * 512 : 0)]);
           rings.push(ring);
         }
         if (type < 0) {
@@ -226,6 +231,10 @@ function metroCell(i, j) {
         const idx = entry.models.length * 3;
         const span = Math.max(b[2] - b[0], b[3] - b[1]);
         obj.use = heritage ? 2 : (fabric?.[idx + 2] ?? (h < 14 && span < 46 ? 1 : 0));
+        if (obj.use >= 8) {
+          obj.wallStyle = obj.use - 8;
+          obj.use = [0, 1, 1, 0, 0, 1, 1, 3, 3, 3, 4, 1][obj.wallStyle] ?? 0;
+        }
         obj.barrio = neighbourhoodFront(neighbourhoodFronts, mid, obj.seed, h, obj.use);
         obj.front = fabric?.[idx] ?? 255;
         obj.second = fabric?.[idx + 1] ?? 255;

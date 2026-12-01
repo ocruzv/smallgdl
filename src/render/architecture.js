@@ -1,3 +1,4 @@
+import { drawMetropolitanWall, roofPattern } from "../places/tejido-metropolitano.js";
 import { districtFrontFor } from "../tiles/metropolis.js";
 import { paintNeighbourhoodFront, coloniaMaterial, paintColoniaFront } from "../places/barrios-centro.js";
 import {
@@ -255,18 +256,19 @@ function metroBuilding(m) {
         const barrio = front && m.use !== 2 ? districtFrontFor(m) : null;
         const cell = barrio ? coloniaMaterial(barrio, m.use, h, meters, seed) : null;
         const districtFront =
-          barrio &&
-          ((cell !== null &&
-            paintColoniaFront(viewport.city, metPictures["fachadas-colonias"], cell, meters, h, seed)) ||
-            ((h < 24 || barrio.shop !== null) &&
-              paintNeighbourhoodFront(
-                viewport.city,
-                metPictures["fachadas-barrios"],
-                barrio,
-                meters,
-                h,
-                seed,
-              )));
+          drawMetropolitanWall(viewport.city, m, front, meters, h, seed, metPictures) ||
+          (barrio &&
+            ((cell !== null &&
+              paintColoniaFront(viewport.city, metPictures["fachadas-colonias"], cell, meters, h, seed)) ||
+              ((h < 24 || barrio.shop !== null) &&
+                paintNeighbourhoodFront(
+                  viewport.city,
+                  metPictures["fachadas-barrios"],
+                  barrio,
+                  meters,
+                  h,
+                  seed,
+                ))));
         if (!districtFront) {
           if (house && front) drawHouseFront(m, variant, meters);
           else if (m.use === 3) drawWarehouseWall(m, front, meters);
@@ -301,6 +303,32 @@ function metroBuilding(m) {
   for (const rr of area) path(viewport.city, rr, true);
   viewport.city.fillStyle = quietRoofs[seed % 8];
   viewport.city.fill("evenodd");
+  if (!cell.ortho && z > 1.1) {
+    const pattern = roofPattern(viewport.city, metPictures["muestras-cubiertas"], m);
+    if (pattern) {
+      if (!m.roofAxis) {
+        const ring = rings[0];
+        let longest = 0;
+        for (let i = 0; i < ring.length; i++) {
+          const p = ring[i],
+            q = ring[(i + 1) % ring.length];
+          const dx = q[0] - p[0],
+            dy = q[1] - p[1],
+            length = Math.hypot(dx, dy);
+          if (length > longest) {
+            longest = length;
+            m.roofAxis = [dx / length, dy / length];
+          }
+        }
+      }
+      const [dx, dy] = m.roofAxis || [1, 0],
+        ax = (dx * cosine + dy * sine) * z * 0.8,
+        ay = (dx * sine - dy * cosine) * z * 0.8;
+      pattern.setTransform(new DOMMatrix([ax, ay * tilt, ay, -ax * tilt, tops[0][0], tops[0][1]]));
+      viewport.city.fillStyle = pattern;
+      viewport.city.fill("evenodd");
+    }
+  }
   // Roof footprints are allowed to cross a photography tile. Sample both sides of that edge.
   const left = Math.floor(m.b[0] / 512),
     right = Math.floor(m.b[2] / 512),

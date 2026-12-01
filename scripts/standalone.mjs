@@ -21,6 +21,12 @@ try {
     const json = gunzipSync(await get(url)).toString();
     for (const [path] of json.matchAll(/\.\/atlas\/[\w.-]+/g)) assets.add(path);
   }
+  const artwork = JSON.parse(gunzipSync(await get(config.art)));
+  for (const group of Object.values(artwork.metro.groups || {}))
+    for (const [path] of gunzipSync(await get(group))
+      .toString()
+      .matchAll(/\.\/atlas\/[\w.-]+/g))
+      assets.add(path);
   let html = shell.replace("<html ", "<html data-embedded ");
   const marker = '<script id="atlas-config"';
   const index = html.indexOf(marker);

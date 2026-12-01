@@ -28,7 +28,7 @@ lock = json.loads((root / "data/assets.lock.json").read_text())
 scene, art = (json.load(gzip.open(pack / lock[k])) for k in ("scene", "art"))
 centre = Point(scene["landmarks"]["cathedral"])
 core = box(*scene["bounds"][0], *scene["bounds"][1])
-radius = 5000
+radius = json.loads((root / "data/coverage.json").read_text())["radiusMetres"]
 scale = np.array([111320 * math.cos(math.radians(20.6768)), 110700])
 origin = np.array([-103.3429, 20.6768])
 grid = np.load(gridpath)
@@ -265,6 +265,6 @@ for n, (uid, b, h, rr) in sorted(
 for cell in output.values():
     cell["heights"].sort()
     cell["add"].sort(key=lambda r: r["id"])
-out = root / "zones/centro-historico/edificios-5km.json"
+out = root / "zones/centro-historico/edificios-metro.json"
 out.write_text(json.dumps(dict(sorted(output.items())), separators=(",", ":")) + "\n")
 print(dict(stats), "celdas", len(output), flush=True)

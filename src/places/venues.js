@@ -20,7 +20,8 @@ function universityImage(key) {
   const thumb = metPictures["udg-mini-" + key];
   if (!thumb) return metPictures[key];
   const rect = metro.plates[key];
-  if (Math.max(rect[2], rect[3]) * viewport.camera.z * viewport.dpr <= 360) return thumb;
+  if (Math.max(rect[2], rect[3]) * viewport.camera.z * viewport.dpr <= (thumb.naturalWidth || 175) * 1.1)
+    return thumb;
   const full = metPictures[key];
   return full.naturalWidth ? full : thumb;
 }
@@ -294,10 +295,7 @@ function drawVenuePerimeter() {
   viewport.city.restore();
 }
 
-let outerVenues;
 export function initVenueState() {
-  outerVenues = Object.entries(scene.metroPlaces).filter(([, p]) => p.outerPlate);
-
   universityPlaces = Object.entries(scene.metroPlaces)
     .filter(([, p]) => p.university || p.mappedVenue)
     .sort(
@@ -318,7 +316,6 @@ export function initVenueState() {
 }
 
 export {
-  outerVenues,
   drawLazaroCardenas,
   drawVenuePerimeter,
   inUniversityBounds,

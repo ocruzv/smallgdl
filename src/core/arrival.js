@@ -49,7 +49,7 @@ function startCathedralArrival() {
     }
     if (last) elapsedFlight += Math.min(120, now - last);
     last = now;
-    const progress = motion.matches ? 1 : Math.min(1, elapsedFlight / 2900);
+    const progress = motion.matches ? 1 : Math.min(1, elapsedFlight / 1850);
     const t = progress * progress * (3 - 2 * progress),
       pan = 1 - Math.pow(1 - t, 2.8);
     viewport.camera = {

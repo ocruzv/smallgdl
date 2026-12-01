@@ -27,3 +27,11 @@
 Los registros históricos incluyen geometrías y calibraciones dentro de los manifiestos base. Una colección los reutiliza con `base`. Las contribuciones nuevas pueden definirse enteramente en `zones/`, incluidos suelo, geometría e ilustración. Extender las redes de transporte o generar nuevas cuadrículas DEM exige producir esos insumos en su formato y acreditar sus fuentes.
 
 El buscador descarga el callejero al abrirse. Los recorridos peatonales y las fachadas comerciales comparten grupos espaciales con el tráfico. La máscara de oclusión del primer cuadro se divide sin pérdida en bloques de 512 × 512 muestras. Se descargan cuando una persona o vehículo visible los necesita. En zoom cercano, el cliente elige una lámina AVIF de resolución completa cuando existe y usa la WebP si falla su decodificación.
+
+## Cobertura y niveles de detalle
+
+`data/coverage.json` define el radio de la maqueta interior y el del tejido metropolitano. Los vértices de las extensiones se guardan en medios metros relativos a cada cuadrícula de 512 m. Los polígonos conservan sus anillos interiores. Las referencias de geometría y ortofoto exterior, el arbolado, los frentes, el tráfico y los paseos comparten grupos de 2,048 m que se descubren al acercarse.
+
+Los panoramas se hornean con la proyección y los materiales del visor. La vista media interior usa cuadrados proyectados de 800 m, la exterior de 1,600 m y la vista lejana de 3,200 m. El vuelo a la Catedral usa una miniatura independiente. Consulta el [taller metropolitano](../tools/metropolis/README.md) para regenerar las capas.
+
+La primera imagen del valle viaja en el HTML (unos 14 kB antes de codificación). La llegada la sustituye por una vista de mayor resolución y selecciona un único encuadre de la Catedral cuando cubre la pantalla. Al acercarse a un cerro, el relieve usa cuadrículas de 256 intervalos con una fila y una columna compartidas. Desde lejos usa un muestreo cada 128 m. El arbolado y las fachadas metropolitanas se dibujan al explorar el entorno.

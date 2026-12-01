@@ -36,10 +36,15 @@ test("la vida de barrio llega al anillo exterior en ocho direcciones", async () 
   const { walks, fronts } = JSON.parse(
     await readFile(new URL("../zones/centro-historico/vida-barrios.json", import.meta.url)),
   );
-  const walkingRadius = 2000;
+  const walkingRadius = radius;
+  // At the northeast edge the mapped urban front meets the Barranca de Huentitán.
+  function outerStreet(x, y, distance, sectors) {
+    const sector = (Math.round((Math.atan2(y, x) * 4) / Math.PI) + 8) % 8;
+    if (distance > (sector === 1 ? 8000 : radius - 200)) sectors.add(sector);
+  }
   const edge = new Set();
   const outerFronts = new Set();
-  assert.equal(radius, 5000);
+  assert.equal(radius, 10000);
   for (let i = 0; i < 8; i++) {
     const a = (i * Math.PI) / 4;
     const point = (r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
@@ -53,7 +58,7 @@ test("la vida de barrio llega al anillo exterior en ocho direcciones", async () 
       for (const [x, y] of points) {
         const r = Math.hypot(x - cx, y - cy);
         assert.ok(r <= walkingRadius + 0.072); // Coordinates are rounded to one decimetre.
-        if (r > walkingRadius - 150) edge.add((Math.round((Math.atan2(y - cy, x - cx) * 4) / Math.PI) + 8) % 8);
+        outerStreet(x - cx, y - cy, r, edge);
       }
     }
   assert.equal(edge.size, 8);
@@ -63,7 +68,7 @@ test("la vida de barrio llega al anillo exterior en ocho direcciones", async () 
       dy = y / 2 - cy;
     const distance = Math.hypot(dx, dy);
     assert.ok(distance < radius + 0.36);
-    if (distance > radius - 200) outerFronts.add((Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8);
+    outerStreet(dx, dy, distance, outerFronts);
     assert.ok(material >= 8 && material <= 11);
     assert.equal(neighbourhoodFront(index, [x / 2, y / 2], 123, 8, 1)?.shop, material);
   }

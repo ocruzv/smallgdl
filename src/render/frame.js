@@ -8,12 +8,7 @@ import { clipToLand, screenTransform } from "./geometry.js";
 import { civicNames, civicView, historicStations, outsideCivic } from "../places/civic.js";
 import { drawNetwork, drawNetworkTerminals, drawOuterGround, transitState } from "../mobility/transit.js";
 import { atlasForeground, drawAtlasPaper } from "./panorama.js";
-import {
-  drawOuterCampuses,
-  drawSummitMasts,
-  drawTerrainPhotos,
-  touchesOuterGround,
-} from "../places/overlays.js";
+import { drawSummitMasts, drawTerrainPhotos, touchesOuterGround } from "../places/overlays.js";
 import { districtOutline } from "../places/districts.js";
 import { drawSkyGround, drawSkyLabels, flightState } from "../sky/flights.js";
 import { regionalBase } from "./metropolis.js";
@@ -236,7 +231,6 @@ function paintMapFrame() {
   viewport.city.restore();
   drawVenuePerimeter();
   atlasForeground();
-  drawOuterCampuses();
   drawArrivalAir();
   historicStations();
   if (!flightState.skyMode) drawNetwork();

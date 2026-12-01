@@ -27,7 +27,12 @@ function requestTerrainForView() {
         const gx = (cosine * u + (sine * v) / tilt - grid.origin[0]) / grid.step;
         const gy = (grid.origin[1] - sine * u + (cosine * v) / tilt) / grid.step;
         if (gx < 0 || gy < 0 || gx >= grid.w - 1 || gy >= grid.h - 1) continue;
-        visible.add(grid);
+        const level = grid.patches
+          ? z < 0.64
+            ? grid.coarse
+            : grid.patches[Math.floor(gx / 256) + "_" + Math.floor(gy / 256)]
+          : grid;
+        visible.add(level);
         if (
           !grid.rough ||
           sampleGrid(

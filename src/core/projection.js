@@ -1,3 +1,5 @@
+import coverage from "../../data/coverage.json" with { type: "json" };
+export const cityRadius = coverage.radiusMetres;
 // Local east/north metres and the oblique drawing plane share the same origin.
 export const origin = [-103.3429, 20.6768];
 const longitudeMetres = 111320 * Math.cos((origin[1] * Math.PI) / 180);

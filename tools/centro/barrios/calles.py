@@ -27,9 +27,9 @@ load = lambda path: json.loads(gzip.decompress(path.read_bytes()))
 scene, art = (load(pack / lock[key]) for key in ("scene", "art"))
 core = load(root / "tools/centro/geometria.json.gz")
 centre = scene["landmarks"]["cathedral"]
-radius = 5000
+radius = json.loads((root / "data/coverage.json").read_text())["radiusMetres"]
 disk = Point(centre).buffer(radius, quad_segs=96)
-walk_disk = Point(centre).buffer(2000, quad_segs=96)
+walk_disk = disk
 walk_margin = walk_disk.buffer(18)
 parcel_margin = disk.buffer(200)
 projection = np.array([111320 * math.cos(math.radians(20.6768)), 110700])
