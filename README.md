@@ -1,8 +1,8 @@
-# smallgdl
+# Small GDL
 
 Atlas isométrico del área metropolitana de Guadalajara. Desde la Catedral se puede recorrer la ciudad a pie de mapa, seguir Mi Tren y Mi Macro, visitar campus y mercados, y acercarse a los cerros. El cliente dibuja la ciudad en Canvas 2D. El relieve usa WebGL 2 cuando está disponible y cuenta con una alternativa en Canvas. Los vehículos se animan en una superficie independiente.
 
-smallgdl está inspirado en **Small SF**, el mapa de San Francisco de Ari Dutilh. Ver sus calles ilustradas en movimiento nos dio la idea de retratar Guadalajara cuadra por cuadra. [Visita Small SF](https://smallsf.com/)
+Small GDL está inspirado en **Small SF**, el mapa de San Francisco de Ari Dutilh. Ver sus calles ilustradas en movimiento nos dio la idea de retratar Guadalajara cuadra por cuadra. [Visita Small SF](https://smallsf.com/)
 
 [Explorar el mapa de Guadalajara](https://smallgdl.omarcruz.dev/)
 
@@ -54,4 +54,4 @@ El punto de entrada es `src/boot.js`. El ensamblado genera un solo JavaScript pa
 
 `npm run build` genera `dist/` para un servidor estático. Para vuelos en vivo hay una variante con Node. Ambas sirven desde un dominio propio. [Guía de despliegue](docs/DESPLIEGUE.md)
 
-El código original se distribuye bajo [MIT](LICENSE). La edición pública de smallgdl es recreativa y sin fines comerciales. La rama `gh-pages` contiene el visor compilado y los archivos que carga el navegador. Los datos, las tipografías y las ilustraciones conservan sus propias condiciones. [Fuentes y condiciones por recurso](docs/FUENTES.md)
+El código original se distribuye bajo [MIT](LICENSE). La edición pública de Small GDL es recreativa y sin fines comerciales. La rama `gh-pages` contiene el visor compilado y los archivos que carga el navegador. Los datos, las tipografías y las ilustraciones conservan sus propias condiciones. [Fuentes y condiciones por recurso](docs/FUENTES.md)
