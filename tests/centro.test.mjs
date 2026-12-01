@@ -149,3 +149,27 @@ test("las correcciones respetan los patios, los índices de edificios y los mate
   assert.deepEqual(unpacked[2], Buffer.from([11, 22]));
   assert.throws(() => amendBuildingCell(original, { heights: [[0, 13, 15]], add: [] }), /Altura incompatible/);
 });
+
+test("un acercamiento del Centro descarga únicamente los fragmentos que toca la pantalla", async () => {
+  const { visibleDetail } = await import("../src/tiles/centre-detail.js");
+  const tile = {
+    x: -320,
+    y: 0,
+    image: "alta",
+    medium: "media",
+    parts: Array.from({ length: 16 }, (_, i) => "f" + i),
+  };
+  assert.deepEqual(
+    visibleDetail([tile], 320, [-240, 0, -160, 160], false).map((r) => r.source),
+    ["f1", "f5"],
+  );
+  assert.deepEqual(
+    visibleDetail([tile], 320, [-320, 0, 0, 320], false).map((r) => r.source),
+    ["alta"],
+  );
+  assert.deepEqual(
+    visibleDetail([tile], 320, [-240, 0, -160, 160], true).map((r) => r.source),
+    ["media"],
+  );
+  assert.deepEqual(visibleDetail([tile], 320, [0, 0, 80, 80], false), []);
+});

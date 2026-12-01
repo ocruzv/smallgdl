@@ -78,7 +78,6 @@ const atlasLandmarks = {
 };
 function landmarkSymbol(key) {
   const rect = key === "cathedral" ? metro.cathedralRect : metro.plates[key];
-  const img = key === "cathedral" ? metPictures["catedral-atlas"] : universityImage(key);
   const [u, v, w, h] = rect,
     z = viewport.camera.z,
     real = h * z;
@@ -87,7 +86,9 @@ function landmarkSymbol(key) {
   const x = (u + w / 2 - viewport.camera.x) * z + viewport.width / 2;
   const y = (v + h - viewport.camera.y - terrainOffset(u + w / 2, v + h)) * z + viewport.height / 2;
   return {
-    img,
+    get img() {
+      return key === "cathedral" ? metPictures["catedral-atlas"] : universityImage(key);
+    },
     x,
     y,
     w: (size * w) / h,
@@ -136,17 +137,11 @@ function atlasForeground() {
   }
   if (z >= 0.3) return;
   for (const key of Object.keys(atlasLandmarks)) {
-    const { img, x, y, w, h, real } = landmarkSymbol(key);
-    if (
-      !img?.naturalWidth ||
-      h - real < 0.25 ||
-      x + w < 0 ||
-      x - w > viewport.width ||
-      y < 0 ||
-      y - h > viewport.height
-    )
-      continue;
-    viewport.city.drawImage(img, x - w / 2, y - h, w, h);
+    const symbol = landmarkSymbol(key);
+    const { x, y, w, h, real } = symbol;
+    if (h - real < 0.25 || x + w < 0 || x - w > viewport.width || y < 0 || y - h > viewport.height) continue;
+    const img = symbol.img;
+    if (img?.naturalWidth) viewport.city.drawImage(img, x - w / 2, y - h, w, h);
   }
 }
 function drawAtlasPaper() {

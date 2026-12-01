@@ -1,3 +1,4 @@
+import { visibleDetail } from "../tiles/centre-detail.js";
 import { drawOpeningRegion } from "../core/arrival-view.js";
 import { resourceURL } from "../data/resources.js";
 import { queueRedraw } from "../core/navigation.js";
@@ -18,7 +19,7 @@ import { drawSkyGround, drawSkyLabels, flightState } from "../sky/flights.js";
 import { regionalBase } from "./metropolis.js";
 import { fetchCarsForView } from "../mobility/road-vehicles.js";
 import { collectWalks } from "../mobility/pedestrians.js";
-import { illustration, centreImage, arrivalOverview, metU, metV } from "../tiles/metropolis.js";
+import { illustration, centreImage, arrivalOverview, metU, metV, placeRaster } from "../tiles/metropolis.js";
 import { drawGrades } from "./crossings.js";
 import { drawLazaroCardenas, drawVenuePerimeter } from "../places/venues.js";
 import { arrivalState, drawArrivalAir } from "../core/arrival.js";
@@ -29,8 +30,22 @@ import { drawVehicles } from "../mobility/animation.js";
 
 let publishedFrame = 0;
 let detailCache;
-function detailSource(tile, z) {
-  return tile.medium && z * viewport.dpr <= illustration.scale / 2 ? tile.medium : tile.compact || tile.image;
+function landingFor(x, y, z) {
+  const w = viewport.width / (2 * z),
+    h = viewport.height / (2 * z);
+  return illustration.landings?.find(
+    (r) => x - w >= r.x && x + w <= r.x + r.w && y - h >= r.y && y + h <= r.y + r.h,
+  );
+}
+function tilesForView(x, y, z) {
+  const dx = viewport.width / (2 * z),
+    dy = viewport.height / (2 * z);
+  return visibleDetail(
+    illustration.tiles,
+    illustration.size,
+    [x - dx, y - dy, x + dx, y + dy],
+    z * viewport.dpr <= illustration.scale / 2,
+  );
 }
 function requestDetail(source, fallback) {
   let entry = detailCache.get(source);
@@ -56,7 +71,8 @@ function requestDetail(source, fallback) {
         queueRedraw();
       })
       .catch(() => {
-        entry.ready = false;
+        entry.failed = true;
+        queueRedraw();
       });
   }
   entry.frame = publishedFrame;
@@ -99,16 +115,35 @@ function paintCentro(flying) {
     viewport.city.drawImage(overview, x0, y0, illustration.width * z, illustration.height * z);
   }
   if (z * viewport.dpr > 1.25) {
-    const s = illustration.size,
-      bleed = illustration.bleed;
-    for (const tile of illustration.tiles) {
-      const tx = (tile.x - viewLeft) * z,
-        ty = (tile.y - viewTop) * z;
-      if (tx >= viewport.width || ty >= viewport.height || tx + s * z <= 0 || ty + s * z <= 0) continue;
-      const source = detailSource(tile, z);
-      let entry = flying ? detailCache.get(source) : requestDetail(source, tile.image);
-      if (!entry?.ready)
-        entry = detailCache.get(source === tile.medium ? tile.compact || tile.image : tile.medium);
+    const landing = landingFor(viewport.camera.x, viewport.camera.y, z);
+    if (landing) {
+      const entry = flying ? detailCache.get(landing.src) : requestDetail(landing.src);
+      if (entry?.ready) {
+        viewport.city.drawImage(
+          entry.image,
+          (landing.x - viewLeft) * z,
+          (landing.y - viewTop) * z,
+          landing.w * z,
+          landing.h * z,
+        );
+        return;
+      }
+      if (!entry?.failed) return;
+    }
+    const bleed = illustration.bleed;
+    for (const part of tilesForView(viewport.camera.x, viewport.camera.y, z)) {
+      const { x, y, size: s, source, tile } = part,
+        tx = (x - viewLeft) * z,
+        ty = (y - viewTop) * z;
+      const fragment = s !== illustration.size;
+      let entry = flying ? detailCache.get(source) : requestDetail(source, fragment ? null : tile.image);
+      let parent = false;
+      if (!entry?.ready) {
+        const full = tile.compact || tile.image;
+        if (entry?.failed && fragment && !flying) requestDetail(full, tile.image);
+        entry = [full, tile.medium].map((key) => detailCache.get(key)).find((candidate) => candidate?.ready);
+        parent = true;
+      }
       if (!entry?.ready) continue;
       // Neighbouring tiles share one snapped edge. Extra source pixels provide
       // the filtering kernel with continuous image data on both sides.
@@ -116,13 +151,13 @@ function paintCentro(flying) {
         top = Math.round(ty * viewport.dpr) / viewport.dpr;
       const right = Math.round((tx + s * z) * viewport.dpr) / viewport.dpr,
         bottom = Math.round((ty + s * z) * viewport.dpr) / viewport.dpr;
-      const scale = entry.image.naturalWidth / (s + bleed * 2);
+      const scale = entry.image.naturalWidth / ((parent ? illustration.size : s) + bleed * 2);
       const sourcePad = bleed * scale,
         sourceSize = s * scale;
       viewport.city.drawImage(
         entry.image,
-        sourcePad,
-        sourcePad,
+        sourcePad + (parent ? (x - tile.x) * scale : 0),
+        sourcePad + (parent ? (y - tile.y) * scale : 0),
         sourceSize,
         sourceSize,
         left,
@@ -132,11 +167,18 @@ function paintCentro(flying) {
       );
     }
   }
-  if (detailCache.size > 18) {
+  const pixelBudget = 18 * ((illustration.size + 2 * illustration.bleed) * illustration.scale) ** 2;
+  let pixels = 0;
+  for (const entry of detailCache.values()) pixels += entry.image.naturalWidth * entry.image.naturalHeight;
+  if (detailCache.size > 64 || pixels > pixelBudget) {
     const stale = [...detailCache.entries()]
       .filter(([, e]) => e.frame < publishedFrame)
       .sort((a, b) => a[1].frame - b[1].frame);
-    for (const [tile] of stale.slice(0, Math.max(0, detailCache.size - 18))) detailCache.delete(tile);
+    for (const [key, entry] of stale) {
+      if (detailCache.size <= 64 && pixels <= pixelBudget) break;
+      pixels -= entry.image.naturalWidth * entry.image.naturalHeight;
+      detailCache.delete(key);
+    }
   }
 }
 // During the opening camera move the city is already drawn into registered rasters.
@@ -149,20 +191,18 @@ function paintApproach() {
   ctx.fillRect(0, 0, viewport.width, viewport.height);
   drawAtlasPaper();
   drawOpeningRegion(ctx, arrivalOverview, viewport.camera, metU, metV, viewport.width, viewport.height);
-  const w = viewport.width / (2 * z),
-    h = viewport.height / (2 * z);
-  if (z * viewport.dpr > 1.25)
-    for (const tile of illustration.tiles)
-      if (
-        tile.x < x + w &&
-        tile.x + illustration.size > x - w &&
-        tile.y < y + h &&
-        tile.y + illustration.size > y - h
-      )
-        requestDetail(detailSource(tile, z), tile.image);
+  if (z * viewport.dpr > 1.25) {
+    const landing = landingFor(x, y, z);
+    if (!landing || requestDetail(landing.src).failed)
+      for (const { source, size, tile } of tilesForView(x, y, z))
+        requestDetail(source, size === illustration.size ? tile.image : null);
+  }
   ctx.save();
   clipToLand(ctx);
   paintCentro(true);
+  const patch = landingFor(x, y, z),
+    photo = patch && detailCache.get(patch.src);
+  if (photo?.ready) placeRaster(photo.image, [patch.x, patch.y, patch.w, patch.h]);
   ctx.restore();
   drawArrivalAir();
   drawLocator();

@@ -8,9 +8,10 @@
 <meta property="og:title" content="Small GDL — Guadalajara en movimiento">
 <meta property="og:site_name" content="Small GDL">
 <meta property="og:description" content="Atlas isométrico de Guadalajara con sus barrios, monumentos y transporte.">
+<link id="arrival-image" rel="preload" as="image" href="{{ARRIVAL_IMAGE}}" fetchpriority="high">
 {{PRELOADS}}
 <style>{{MAP_CSS}}</style>
-<link id="arrival-image" rel="preload" as="image" href="{{ARRIVAL_IMAGE}}" fetchpriority="high"></head>
+</head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="icon-atlas" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5"/></symbol>
@@ -107,6 +108,7 @@
 </section></main>
 
 <script id="atlas-config" type="application/json">{{CONFIG}}</script>
+<script>{{OPENING_JS}}</script>
 <script defer src="{{ENTRY}}"></script>
 </body>
 <!--Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)

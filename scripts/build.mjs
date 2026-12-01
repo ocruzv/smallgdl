@@ -98,6 +98,16 @@ export async function buildAtlas({
     const replacements = JSON.parse(await readFile(join(plates, "indice.json"), "utf8"));
     const compactDir = join(centreDir, "detalle-avif");
     const compact = JSON.parse(await readFile(join(compactDir, "indice.json"), "utf8"));
+    const partsDir = join(centreDir, "fragmentos");
+    const parts = JSON.parse(await readFile(join(partsDir, "indice.json")));
+    art.metro.arrivalOverview = await emit("", ".webp", await readFile(join(centreDir, "llegada.webp")));
+    const arrivals = JSON.parse(await readFile(join(partsDir, "llegadas.json")));
+    art.landings = await Promise.all(
+      arrivals.map(async ({ file, ...rect }) => ({
+        ...rect,
+        src: await emit("", ".avif", await readFile(join(partsDir, file))),
+      })),
+    );
     const originals = new Map(art.tiles.map((tile) => [tile.x + "," + tile.y, tile]));
     for (const { x, y, file, medium } of replacements.tiles) {
       const key = x + "," + y;
@@ -110,6 +120,14 @@ export async function buildAtlas({
         if (!/^[0-9a-f]{12}\.avif$/.test(compact[file])) throw Error("Lámina AVIF inválida");
         tile.compact = await emit("", ".avif", await readFile(join(compactDir, compact[file])));
       }
+      if (!Array.isArray(parts[file]) || parts[file].length !== 16)
+        throw Error("Faltan fragmentos para " + file);
+      tile.parts = await Promise.all(
+        parts[file].map(async (name) => {
+          if (!/^[0-9a-f]{12}\.webp$/.test(name)) throw Error("Fragmento inválido");
+          return emit("", ".webp", await readFile(join(partsDir, name)));
+        }),
+      );
       tile.medium = await emit("", ".webp", await readFile(join(plates, medium)));
       originals.delete(key);
     }
@@ -144,6 +162,15 @@ export async function buildAtlas({
   const html = await readFile(join(root, "src/ui/index.html"), "utf8");
   const css = await readFile(join(root, "src/ui/map.css"), "utf8");
   const replacements = {
+    OPENING_JS: (
+      await build({
+        entryPoints: [join(root, "src/opening.js")],
+        bundle: true,
+        format: "iife",
+        minify: true,
+        write: false,
+      })
+    ).outputFiles[0].text,
     ARRIVAL_IMAGE: art.metro.arrivalOverview,
     MAP_CSS: css.trim(),
     PRELOADS:

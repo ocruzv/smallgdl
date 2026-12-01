@@ -30,3 +30,7 @@ El taller prepara una miniatura del Centro y dos resoluciones por mosaico. Ambas
 Para preparar variantes AVIF de las láminas terminadas, ejecuta `python3 tools/centro/compactar.py` con Pillow y soporte AVIF. El índice las vincula al hash de la lámina WebP de origen. El visor conserva esta última como alternativa.
 
 El script `tools/centro/barrios/edificios.py` coteja la geometría del atlas con huellas de Microsoft, etiquetas de OSM, edificios de Overture y el raster local de alturas de 2023. Su cabecera describe los cinco insumos. El raster usa píxeles de 6 m con esquina noroeste en (−10752, 10752) metros locales. La entrada de Microsoft es NDJSON gzip con las teselas 023301102, 023301103, 023301120 y 023301121. Cada edición conserva el índice del edificio existente y su altura anterior. Los anillos de huellas nuevas se expresan en medios metros.
+
+## Carga del primer cuadro
+
+El vuelo usa un panorama ligero y una lámina de la Catedral ajustada al encuadre. Al explorar, el visor elige entre el mosaico intermedio, la lámina completa y los fragmentos visibles de 80 metros. Para regenerar los fragmentos y los dos encuadres de llegada desde los originales, ejecuta `python3 tools/centro/fragmentos.py` con Pillow y su codificador AVIF.
