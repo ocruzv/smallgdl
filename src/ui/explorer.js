@@ -39,7 +39,15 @@ import {
   updateSkyUI,
   viewSky,
 } from "../sky/flights.js";
-import { metPictures, metU, metV, metropolitanOverview, regionRadius } from "../tiles/metropolis.js";
+import {
+  arrivalOverview,
+  decodedPictures,
+  metPictures,
+  metU,
+  metV,
+  metropolitanOverview,
+  regionRadius,
+} from "../tiles/metropolis.js";
 import {
   civicKinds,
   civicSites,
@@ -207,7 +215,6 @@ let locator;
 let locatorCanvas;
 let locatorCtx;
 let locatorBackground = null;
-let locatorBounds = null;
 function locatorRect() {
   if (!transitState.networkWide) return [metU - 11200, metV - 7250, 22400, 14500];
   const [l, t, r, b] = projectedBounds,
@@ -216,47 +223,56 @@ function locatorRect() {
 }
 function drawLocator() {
   if (!locator.offsetWidth) return;
-  const bounds = locatorRect(),
-    [l, t, w, h] = bounds,
+  const [l, t, w, h] = locatorRect(),
     cw = locatorCanvas.width,
     ch = locatorCanvas.height;
-  if (!locatorBackground || locatorBounds !== transitState.networkWide) {
+  const wide = transitState.networkWide;
+  const overview = [arrivalOverview, metropolitanOverview].find((image) => decodedPictures.has(image));
+  const surroundings = wide ? metPictures["entorno-red"] : null;
+  const outer = decodedPictures.has(surroundings) ? surroundings : null;
+  if (
+    !locatorBackground ||
+    locatorBackground.wide !== wide ||
+    locatorBackground.overview !== overview ||
+    locatorBackground.outer !== outer
+  ) {
     const bg = document.createElement("canvas");
     bg.width = cw;
     bg.height = ch;
     const ctx = bg.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
     ctx.fillStyle = "#e5ddc6";
     ctx.fillRect(0, 0, cw, ch);
     ctx.scale(cw / w, ch / h);
     ctx.translate(-l, -t);
-    if (transitState.networkWide && metPictures["entorno-red"].naturalWidth) {
+    if (outer) {
       ctx.save();
       ctx.transform(cosine, sine * tilt, -sine, cosine * tilt, 0, 0);
-      ctx.drawImage(metPictures["entorno-red"], -25000, -20000, 48000, 54000);
+      ctx.drawImage(outer, -25000, -20000, 48000, 54000);
       ctx.restore();
     }
-    if (!metropolitanOverview.naturalWidth) return;
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(metU, metV, regionRadius, regionRadius * tilt, 0, 0, 2 * Math.PI);
-    ctx.clip();
-    ctx.drawImage(metropolitanOverview, -10680, -6730, 5368 / 0.256, 3540 / 0.256);
-    ctx.restore();
-    if (transitState.networkWide)
+    if (overview) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(metU, metV, regionRadius, regionRadius * tilt, 0, 0, 2 * Math.PI);
+      ctx.clip();
+      ctx.drawImage(overview, -10680, -6730, 5368 / 0.256, 3540 / 0.256);
+      ctx.restore();
+    }
+    if (wide || !overview)
       for (const [k, paths] of strokeByGroup) {
         ctx.strokeStyle = transitGroups[k].color;
         ctx.lineWidth = (w / cw) * 1.6;
         for (const path of Object.values(paths)) ctx.stroke(path);
       }
-    locatorBackground = bg;
-    locatorBounds = transitState.networkWide;
+    locatorBackground = { canvas: bg, wide, overview, outer };
   }
   const ctx = locatorCtx;
-  ctx.drawImage(locatorBackground, 0, 0);
+  ctx.drawImage(locatorBackground.canvas, 0, 0);
   const x = ((viewport.camera.x - l) / w) * cw,
     y = ((viewport.camera.y - t) / h) * ch;
-  const dw = Math.max(6, (viewport.width / viewport.camera.z / w) * cw),
-    dh = Math.max(5, (viewport.height / viewport.camera.z / h) * ch);
+  const dw = Math.max(12, (viewport.width / viewport.camera.z / w) * cw),
+    dh = Math.max(10, (viewport.height / viewport.camera.z / h) * ch);
   ctx.fillStyle = "#fff4ce30";
   ctx.fillRect(x - dw / 2, y - dh / 2, dw, dh);
   ctx.strokeStyle = "#fff7de";

@@ -1371,6 +1371,19 @@ button {
   width: 100%;
   height: 100%;
 }
+.contribute-link {
+  padding: 4px 7px;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 12px/1.35 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.contribute-link:hover,
+.contribute-link:focus-visible {
+  color: var(--accent);
+}
 .locator-foot {
   display: flex;
   align-items: center;
@@ -1492,7 +1505,11 @@ button {
     width: calc(100vw - 20px);
   }
   .map-locator #minimap {
-    display: none;
+    width: 96px;
+    height: 61px;
+  }
+  .map-tip {
+    bottom: calc(var(--bottom) + 118px);
   }
   .map-tag,
   .map-tag.tag-featured {
@@ -1531,7 +1548,8 @@ button {
     width: 32px;
   }
   .map-locator #minimap {
-    display: none;
+    width: 76px;
+    height: 48px;
   }
   .atlas-pane {
     max-height: calc(100% - 85px);

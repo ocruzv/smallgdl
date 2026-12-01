@@ -39,6 +39,19 @@ try {
     await page.locator("#find-place").fill("piramide del sol");
     await page.locator("#find-results button").first().click();
     assert.equal(await page.locator("#place-picker").inputValue(), "glorieta-piramide-del-sol");
+    const minimap = page.locator("#minimap");
+    assert.ok(await minimap.isVisible(), "El minimapa debe estar visible también en móvil");
+    await page.waitForFunction(() => {
+      // An empty cached background still shows the camera rectangle. Sample the map itself.
+      const canvas = document.querySelector("#minimap canvas");
+      const pixels = canvas.getContext("2d").getImageData(65, 50, 145, 80).data;
+      return new Set(new Uint32Array(pixels.buffer)).size > 1500;
+    }, null, { polling: 250 });
+    await minimap.click({ position: { x: 25, y: 25 } });
+    assert.ok(await page.locator("#map-tip").isHidden());
+    const contribute = page.getByRole("link", { name: "Mejora el mapa en GitHub" });
+    assert.ok(await contribute.isVisible());
+    assert.equal(await contribute.getAttribute("href"), "https://github.com/ocruzv/smallgdl/blob/main/CONTRIBUTING.md");
     await page.evaluate(() => (location.hash = "vista=-275,-950,0.2574"));
     await page.mouse.move(viewport.width * 0.52, viewport.height * 0.45);
     await page.mouse.wheel(0, 850);
