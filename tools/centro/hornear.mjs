@@ -12,8 +12,10 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const target = join(zonesDir, "centro-historico", "mosaicos");
 const pack = JSON.parse(gunzipSync(await readFile(join(assetsDir, lock.art))));
 const geometry = JSON.parse(gunzipSync(await readFile(join(dir, "geometria.json.gz"))));
+const { fronts } = JSON.parse(await readFile(join(zonesDir, "centro-historico", "vida-barrios.json"), "utf8"));
 const dataURI = (b) => "data:image/webp;base64," + b.toString("base64");
 const images = { fachadas: dataURI(await readFile(join(dir, "fachadas.webp"))) };
+images.barrios = dataURI(await readFile(join(zonesDir, "centro-historico", "fachadas-barrios.webp")));
 for (const name of await readdir(join(dir, "materiales"))) {
   images[name.replace(/\.webp$/, "")] = dataURI(await readFile(join(dir, "materiales", name)));
 }
@@ -32,7 +34,7 @@ try {
     (inputs) => {
       globalThis.paintInputs = inputs;
     },
-    { geometry, images },
+    { geometry, images, fronts },
   );
   await page.addScriptTag({ content: script.outputFiles[0].text });
   const { size, scale, bleed, left, top, width, height } = pack;

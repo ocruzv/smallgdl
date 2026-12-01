@@ -1,3 +1,4 @@
+import { frontageIndex, neighbourhoodFront } from "../places/barrios-centro.js";
 import { resourceURL } from "../data/resources.js";
 import { inversePlane } from "../core/projection.js";
 import { queueRedraw } from "../core/navigation.js";
@@ -36,6 +37,7 @@ function loadPicture(src, done = queueRedraw) {
 let arrivalOverview;
 let metropolitanOverview;
 let metroCells;
+let neighbourhoodFronts;
 const roadWidths = [22, 19, 16, 12, 10, 7, 7, 6, 4.4, 4, 2.5, 2, 2, 3];
 const facadeMatrices = [];
 
@@ -192,6 +194,7 @@ function metroCell(i, j) {
         const idx = entry.models.length * 3;
         const span = Math.max(b[2] - b[0], b[3] - b[1]);
         obj.use = heritage ? 2 : (fabric?.[idx + 2] ?? (h < 14 && span < 46 ? 1 : 0));
+        obj.barrio = neighbourhoodFront(neighbourhoodFronts, mid, obj.seed, h, obj.use);
         obj.front = fabric?.[idx] ?? 255;
         obj.second = fabric?.[idx + 1] ?? 255;
         obj.winding = rings.map(
@@ -297,6 +300,7 @@ export function initTileState(art) {
     });
   }
   metroCells = new Map();
+  neighbourhoodFronts = frontageIndex(scene.neighbourhoodFronts ?? []);
   tileState.roadGeometryRevision = 0;
   tileState.metroTick = 0;
   tileState.visibleCars = [];

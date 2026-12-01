@@ -1,3 +1,4 @@
+import { frontageIndex, neighbourhoodFront } from "../../src/places/barrios-centro.js";
 import { cosine, sine, tilt, rise, plane } from "../../src/core/projection.js";
 import {
   historicStrength,
@@ -467,10 +468,12 @@ const objectList = [
   })),
 ].sort((a, b) => a.depth - b.depth);
 const kioskCenter = plazaObjects.kiosk.point;
+const fronts = frontageIndex(globalThis.paintInputs.fronts);
 for (const m of models) {
   const [left, bottom, right, top] = bbox(m.outer.flat());
   m.center = [(left + right) / 2, (top + bottom) / 2];
   m.strength = historicStrength(...m.center);
+  m.barrio = neighbourhoodFront(fronts, m.center, Math.abs(m.seed), m.h, 0);
 }
 const streets = prepareFrontages(scene.streets, scene.areas);
 // The transit relation combines two surface platforms with a third polygon beneath Plaza Tapatía.

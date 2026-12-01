@@ -20,6 +20,7 @@ function collectWalks() {
   walkersInView = [];
   const z = viewport.camera.z;
   if (z < 0.56 || !pedestrianState.streetLifeVisible) return;
+  const localWalks = [];
   const [l, b, r, t] = visibleBox(205);
   for (let i = Math.floor(l / 512); i <= Math.floor(r / 512); i++)
     for (let j = Math.floor(b / 512); j <= Math.floor(t / 512); j++) {
@@ -28,17 +29,28 @@ function collectWalks() {
       if (!rows) continue;
       let paths = walkingCache.get(k);
       if (!paths) {
-        paths = rows.map(([bike, pts], n) => ({
+        paths = rows.map(([bike, pts, activity = 0], n) => ({
           ...prepareStreetPath(pts, Math.abs(i * 2903 + j * 2957 + n * 347 + 7711)),
           bike,
+          activity,
         }));
         walkingCache.set(k, paths);
       }
-      for (const path of paths) if (pathInView(path)) walkersInView.push(path);
+      for (const path of paths) {
+        if (pathInView(path)) (path.activity ? localWalks : walkersInView).push(path);
+      }
     }
+  // Keep the same groups while the camera rests. Select from the whole view, including its edges.
+  const limit = z < 1.1 ? 32 : 64;
+  if (localWalks.length > limit) {
+    const rank = (p) => Math.imul(p.seed, 2654435761) >>> 0;
+    localWalks.sort((a, b) => rank(a) - rank(b));
+    localWalks.length = limit;
+  }
+  walkersInView.push(...localWalks);
 }
 const clothes = ["#ad573f", "#f5ce69", "#517b80", "#d6c8ac", "#826e98", "#437748", "#9f5548", "#667e9a"];
-function paintWalker(p, angle, seed, step, bike) {
+function paintWalker(p, angle, seed, step, bike, shopping = false) {
   const [x, y] = cameraPoint(p),
     z = viewport.camera.z,
     s = z * 1.28;
@@ -83,7 +95,7 @@ function paintWalker(p, angle, seed, step, bike) {
     line(0.09, -0.86, step * 0.35, -0.05, "#535653", 0.21);
     line(-0.02, -0.84, 0.03, -1.57, shirt, 0.46);
     line(0.05, -1.46, -step * 0.29, -0.96, skin, 0.15);
-    if (seed % 6 === 0) {
+    if (seed % 6 === 0 || (shopping && seed % 3 === 0)) {
       ctx.fillStyle = "#9b623c";
       ctx.fillRect(0.17, -0.92, 0.35, 0.44);
     }
@@ -103,11 +115,12 @@ function animateFootTraffic() {
   const z = viewport.camera.z;
   if (!pedestrianState.streetLifeVisible || z < 0.56) return;
   for (const tr of walkersInView) {
-    const count = tr.bike ? 1 : Math.min(5, Math.ceil(tr.total / 54));
+    const shopping = tr.activity === 2;
+    const count = tr.bike ? 1 : Math.min(5, Math.ceil(tr.total / 54) + Number(shopping));
     for (let i = 0; i < count; i++) {
       const k = tr.seed + i * 79,
         v = (tr.bike ? 3.5 : 1.12) + (k % 11) * 0.036;
-      const stop = tr.bike ? 1.5 : 4.5,
+      const stop = tr.bike ? 1.5 : shopping ? 8 + (k % 6) : 4.5,
         leg = tr.total / v,
         cycle = leg + stop;
       const s = (elapsed + ((k * 0.391) % 1) * 2 * cycle) % (2 * cycle),
@@ -118,7 +131,14 @@ function animateFootTraffic() {
       const [x, y] = cameraPoint(p);
       if (x < -6 || x > viewport.width + 6 || y < -6 || y > viewport.height + 6 || !highEnoughToSee(p, 2.1))
         continue;
-      paintWalker(p, angle + (back ? Math.PI : 0), k, phase > leg ? 0 : Math.sin(dist * 3.45), tr.bike);
+      paintWalker(
+        p,
+        angle + (back ? Math.PI : 0),
+        k,
+        phase > leg ? 0 : Math.sin(dist * 3.45),
+        tr.bike,
+        shopping,
+      );
       if (tr.bike) lastBikes++;
       else lastPeople++;
     }

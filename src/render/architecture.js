@@ -1,3 +1,4 @@
+import { paintNeighbourhoodFront } from "../places/barrios-centro.js";
 import {
   decodedPictures,
   facadeMatrices,
@@ -250,24 +251,32 @@ function metroBuilding(m) {
       viewport.city.save();
       viewport.city.transform((r[0] - l[0]) / meters, (r[1] - l[1]) / meters, 0, drop / h, l[0], l[1]);
       if (z > 0.97 && Math.abs(dx) > 3.2) {
-        if (house && front) drawHouseFront(m, variant, meters);
-        else if (m.use === 3) drawWarehouseWall(m, front, meters);
-        else if (!house && m.use !== 5 && pattern) {
-          const repeats = Math.max(1, Math.round(meters / 18)),
-            uw = meters < 18 ? 19 : meters / repeats;
-          pattern.setTransform(
-            new DOMMatrix([
-              uw / facade.width,
-              0,
-              0,
-              h / (facade.height * Math.max(1, Math.round(h / 13))),
-              (seed % 6) * -3.5,
-              0,
-            ]),
-          );
-          viewport.city.fillStyle = pattern;
-          viewport.city.fillRect(0, 0, meters, h);
-        } else if (z > 1.6) drawSideWall(m, meters);
+        const districtFront =
+          front &&
+          m.barrio &&
+          m.use !== 2 &&
+          (h < 24 || m.barrio.shop !== null) &&
+          paintNeighbourhoodFront(viewport.city, metPictures["fachadas-barrios"], m.barrio, meters, h, seed);
+        if (!districtFront) {
+          if (house && front) drawHouseFront(m, variant, meters);
+          else if (m.use === 3) drawWarehouseWall(m, front, meters);
+          else if (!house && m.use !== 5 && pattern) {
+            const repeats = Math.max(1, Math.round(meters / 18)),
+              uw = meters < 18 ? 19 : meters / repeats;
+            pattern.setTransform(
+              new DOMMatrix([
+                uw / facade.width,
+                0,
+                0,
+                h / (facade.height * Math.max(1, Math.round(h / 13))),
+                (seed % 6) * -3.5,
+                0,
+              ]),
+            );
+            viewport.city.fillStyle = pattern;
+            viewport.city.fillRect(0, 0, meters, h);
+          } else if (z > 1.6) drawSideWall(m, meters);
+        }
       }
       viewport.city.fillStyle = lit ? "#ffe5af15" : "#17344438";
       viewport.city.fillRect(0, 0, meters, h);

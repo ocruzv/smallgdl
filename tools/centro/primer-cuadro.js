@@ -1,7 +1,12 @@
+import { withinCentre, paintNeighbourhoodFront } from "../../src/places/barrios-centro.js";
 import { plazaDeck } from "../../src/places/plaza-tapatia.js";
 
 // Local east/north metres, with the same origin as the atlas. Fade into the neighbouring blocks.
 export function historicStrength(x, y) {
+  return withinCentre(x, y) ? 1 : 0;
+}
+
+function firstBlocks(x, y) {
   const south = x > 170 && x < 500 ? -315 : -245;
   const margin = Math.min(x + 715, 755 - x, y - south, 255 - y);
   const t = Math.max(0, Math.min(1, margin / 85));
@@ -9,22 +14,35 @@ export function historicStrength(x, y) {
 }
 
 export function prepareFrontages(streets, areas) {
-  const segments = [];
+  const buckets = new Map();
   const plazas = areas.filter(([kind]) => kind === "paving");
   for (const [type, points] of [...streets, ...plazas]) {
     if (["steps", "track", "path"].includes(type)) continue;
     for (let i = 1; i < points.length; i++) {
       const [x, y] = points[i - 1],
         [x1, y1] = points[i];
-      if (Math.max(x, x1) < -790 || Math.min(x, x1) > 830 || Math.max(y, y1) < -390 || Math.min(y, y1) > 330)
-        continue;
       const dx = x1 - x,
         dy = y1 - y,
         length = Math.hypot(dx, dy);
-      if (length > 1) segments.push({ x, y, dx, dy, length });
+      if (length <= 1) continue;
+      const edge = { x, y, dx, dy, length };
+      for (
+        let col = Math.floor((Math.min(x, x1) - 22) / 96);
+        col <= Math.floor((Math.max(x, x1) + 22) / 96);
+        col++
+      )
+        for (
+          let row = Math.floor((Math.min(y, y1) - 22) / 96);
+          row <= Math.floor((Math.max(y, y1) + 22) / 96);
+          row++
+        ) {
+          const key = col + "," + row;
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(edge);
+        }
     }
   }
-  return segments;
+  return buckets;
 }
 
 function facesStreet(a, b, center, streets) {
@@ -35,7 +53,8 @@ function facesStreet(a, b, center, streets) {
     y = (b[1] + a[1]) / 2;
   // An interior party wall can run parallel to the next street. Only accept streets on its exposed side.
   const direction = Math.sign(ux * (y - center[1]) - uy * (x - center[0]));
-  return streets.some((s) => {
+  const nearby = streets.get(Math.floor(x / 96) + "," + Math.floor(y / 96)) ?? [];
+  return nearby.some((s) => {
     if (Math.abs(ux * s.dx + uy * s.dy) < 0.77 * width * s.length) return false;
     const t = Math.max(0, Math.min(1, ((x - s.x) * s.dx + (y - s.y) * s.dy) / s.length ** 2));
     const dx = s.x + t * s.dx - x,
@@ -199,6 +218,9 @@ export function streetWall(ctx, art, model, ring, i, a, b, metres, pixelsHigh, l
           (k * metres) / count,
           (j * h) / levels,
         );
+  }
+  if (front && model.barrio && firstBlocks(x, y) < 0.35 && (model.barrio.shop !== null || h < 24)) {
+    paintNeighbourhoodFront(ctx, art.barrios, model.barrio, metres, h, seed);
   }
   const shade = ctx.createLinearGradient(0, 0, 0, h);
   shade.addColorStop(0, lit ? "#ffdfae10" : "#303c4c31");

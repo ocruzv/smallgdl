@@ -1,5 +1,5 @@
 {
-  "panorama": "panorama-f8840e5c02d8.webp",
+  "panorama": "panorama-8790fe5769a2.webp",
   "bridges": [
     105857082,
     851415164
@@ -7,73 +7,188 @@
   "tiles": [
     {
       "x": 0,
+      "y": -960,
+      "file": "cuadro-4-0-4ecd075b8fd5.webp"
+    },
+    {
+      "x": 320,
+      "y": -960,
+      "file": "cuadro-5-0-cda919df780c.webp"
+    },
+    {
+      "x": 640,
+      "y": -960,
+      "file": "cuadro-6-0-3752d89ae677.webp"
+    },
+    {
+      "x": -640,
       "y": -640,
-      "file": "cuadro-4-1-9543a4fca47a.webp"
+      "file": "cuadro-2-1-f648b8487d6b.webp"
+    },
+    {
+      "x": -320,
+      "y": -640,
+      "file": "cuadro-3-1-8fda9c68613e.webp"
+    },
+    {
+      "x": 0,
+      "y": -640,
+      "file": "cuadro-4-1-535b4c431f08.webp"
     },
     {
       "x": 320,
       "y": -640,
-      "file": "cuadro-5-1-e3f742718346.webp"
+      "file": "cuadro-5-1-3cbcd36a3817.webp"
+    },
+    {
+      "x": 640,
+      "y": -640,
+      "file": "cuadro-6-1-f5801f33a766.webp"
+    },
+    {
+      "x": 960,
+      "y": -640,
+      "file": "cuadro-7-1-0756f28b50b6.webp"
+    },
+    {
+      "x": -1280,
+      "y": -320,
+      "file": "cuadro-0-2-973642d8f000.webp"
+    },
+    {
+      "x": -960,
+      "y": -320,
+      "file": "cuadro-1-2-06291217432f.webp"
     },
     {
       "x": -640,
       "y": -320,
-      "file": "cuadro-2-2-b475aa07036f.webp"
+      "file": "cuadro-2-2-089e907fe54e.webp"
     },
     {
       "x": -320,
       "y": -320,
-      "file": "cuadro-3-2-32e3ce57a85b.webp"
+      "file": "cuadro-3-2-d79642a79a38.webp"
     },
     {
       "x": 0,
       "y": -320,
-      "file": "cuadro-4-2-5d394f301caf.webp"
+      "file": "cuadro-4-2-ef3a142a418b.webp"
     },
     {
       "x": 320,
       "y": -320,
-      "file": "cuadro-5-2-47befeed49de.webp"
+      "file": "cuadro-5-2-d32a4f1b3269.webp"
     },
     {
       "x": 640,
       "y": -320,
-      "file": "cuadro-6-2-235d3a6922cf.webp"
+      "file": "cuadro-6-2-787124f5eefa.webp"
+    },
+    {
+      "x": 960,
+      "y": -320,
+      "file": "cuadro-7-2-a26c0539cfaa.webp"
+    },
+    {
+      "x": 1280,
+      "y": -320,
+      "file": "cuadro-8-2-4ecfb2fdeba8.webp"
+    },
+    {
+      "x": -1280,
+      "y": 0,
+      "file": "cuadro-0-3-58f093c0b3bf.webp"
     },
     {
       "x": -960,
       "y": 0,
-      "file": "cuadro-1-3-86556255181f.webp"
+      "file": "cuadro-1-3-ecca06047121.webp"
     },
     {
       "x": -640,
       "y": 0,
-      "file": "cuadro-2-3-24dafcd63e10.webp"
+      "file": "cuadro-2-3-439da1f217ee.webp"
     },
     {
       "x": -320,
       "y": 0,
-      "file": "cuadro-3-3-929bef2dc121.webp"
+      "file": "cuadro-3-3-809dfaec672a.webp"
     },
     {
       "x": 0,
       "y": 0,
-      "file": "cuadro-4-3-bddf90100ce0.webp"
+      "file": "cuadro-4-3-017cdaa760bf.webp"
     },
     {
       "x": 320,
       "y": 0,
-      "file": "cuadro-5-3-2e4f6bfc1beb.webp"
+      "file": "cuadro-5-3-67a7f3f4465b.webp"
+    },
+    {
+      "x": 640,
+      "y": 0,
+      "file": "cuadro-6-3-2bcd4c07f341.webp"
+    },
+    {
+      "x": 960,
+      "y": 0,
+      "file": "cuadro-7-3-48b87978cf09.webp"
+    },
+    {
+      "x": 1280,
+      "y": 0,
+      "file": "cuadro-8-3-2789a4010965.webp"
+    },
+    {
+      "x": -960,
+      "y": 320,
+      "file": "cuadro-1-4-8781b1649922.webp"
     },
     {
       "x": -640,
       "y": 320,
-      "file": "cuadro-2-4-a0ab67a22335.webp"
+      "file": "cuadro-2-4-f0bfdb2c45d4.webp"
     },
     {
       "x": -320,
       "y": 320,
-      "file": "cuadro-3-4-2f9334e8aaec.webp"
+      "file": "cuadro-3-4-1d6fbdcb14d6.webp"
+    },
+    {
+      "x": 0,
+      "y": 320,
+      "file": "cuadro-4-4-45212007ce42.webp"
+    },
+    {
+      "x": 320,
+      "y": 320,
+      "file": "cuadro-5-4-e19307feb979.webp"
+    },
+    {
+      "x": 640,
+      "y": 320,
+      "file": "cuadro-6-4-ba51adb47064.webp"
+    },
+    {
+      "x": -640,
+      "y": 640,
+      "file": "cuadro-2-5-bcf5e636e149.webp"
+    },
+    {
+      "x": -320,
+      "y": 640,
+      "file": "cuadro-3-5-61e8dc140c0d.webp"
+    },
+    {
+      "x": 0,
+      "y": 640,
+      "file": "cuadro-4-5-570e2a23799d.webp"
+    },
+    {
+      "x": 320,
+      "y": 640,
+      "file": "cuadro-5-5-d2d3e7c386c9.webp"
     }
   ]
 }

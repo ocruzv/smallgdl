@@ -37,3 +37,7 @@ Las fichas de Wikimedia Commons identifican al fotógrafo y las condiciones de *
 | [Plaza de la Liberación en febrero de 2026](https://commons.wikimedia.org/wiki/File:Plaza_de_la_Liberación_en_febrero_de_2026.jpg) | Salvador alc | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Palacio de Gobierno de Jalisco](https://commons.wikimedia.org/wiki/File:Palacio_de_Gobierno_de_Jalisco_1.jpg) y [Palacio Municipal de Guadalajara](https://commons.wikimedia.org/wiki/File:Palacio_Municipal_de_Guadalajara_JAL_01.jpg) | Juan Carlos Fonseca Mata | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [Fuente de Quetzalcóatl](https://commons.wikimedia.org/wiki/File:GDLStatueQuetzalcoatl.JPG) | AlejandroLinaresGarcia | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+## Fachadas y peatones del Centro
+
+En los dos kilómetros alrededor de la Catedral, las categorías de lugares y los ejes de calles de Overture Maps orientan la colocación de talleres, comercios y peatones. Se cruzan con las huellas del atlas para elegir fachadas y despejar los trayectos. La hoja de doce fachadas es una ilustración generada para Small GDL. El aspecto de cada local, la posición de las banquetas inferidas y el movimiento de las personas son interpretativos. [Overture Places](https://docs.overturemaps.org/guides/places/) · [Overture Transportation](https://docs.overturemaps.org/guides/transportation/)

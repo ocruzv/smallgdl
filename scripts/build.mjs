@@ -56,7 +56,28 @@ export async function buildAtlas({
     }
   }
   if (collections.some((zone) => zone.id === "centro-historico")) {
-    const plates = join(zones, "centro-historico", "mosaicos");
+    const centreDir = join(zones, "centro-historico");
+    const plates = join(centreDir, "mosaicos");
+    const life = JSON.parse(await readFile(join(centreDir, "vida-barrios.json"), "utf8"));
+    scene.neighbourhoodFronts = life.fronts;
+    for (const [cell, walks] of Object.entries(life.walks))
+      (scene.streetLife.cells[cell] ??= []).push(...walks);
+    art.metro.art["fachadas-barrios"] = await emit(
+      "",
+      ".webp",
+      await readFile(join(centreDir, "fachadas-barrios.webp")),
+    );
+    const panoramaDir = join(centreDir, "panorama-barrios");
+    const panoramaTiles = JSON.parse(await readFile(join(panoramaDir, "indice.json"), "utf8"));
+    for (const [key, file] of Object.entries(panoramaTiles)) {
+      if (
+        !Object.hasOwn(art.metro.panoramaTiles, key) ||
+        !/^\d+_\d+-[a-f0-9]{12}\.webp$/.test(file) ||
+        !file.startsWith(key + "-")
+      )
+        throw Error("Mosaico metropolitano inválido en " + key);
+      art.metro.panoramaTiles[key] = await emit("", ".webp", await readFile(join(panoramaDir, file)));
+    }
     const replacements = JSON.parse(await readFile(join(plates, "indice.json"), "utf8"));
     const originals = new Map(art.tiles.map((tile) => [tile.x + "," + tile.y, tile]));
     for (const { x, y, file } of replacements.tiles) {
@@ -70,7 +91,8 @@ export async function buildAtlas({
     const decks = new Set(replacements.bridges);
     for (const crossing of scene.crossings) if (decks.has(crossing.id)) crossing.paintedDeck = true;
     art.metro.depth = await emit("relieve-", ".bin", await readFile(join(plates, "profundidad.bin")));
-    if (!/^panorama-[a-f0-9]{12}\.webp$/.test(replacements.panorama)) throw Error("Panorama del Centro inválido");
+    if (!/^panorama-[a-f0-9]{12}\.webp$/.test(replacements.panorama))
+      throw Error("Panorama del Centro inválido");
     art.overview = await emit("", ".webp", await readFile(join(plates, replacements.panorama)));
   }
   applyZones(collections, scene, art.metro, artwork);
