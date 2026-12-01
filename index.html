@@ -8,8 +8,8 @@
 <meta property="og:title" content="Small GDL — Guadalajara en movimiento">
 <meta property="og:site_name" content="Small GDL">
 <meta property="og:description" content="Atlas isométrico de Guadalajara con sus barrios, monumentos y transporte.">
-<link rel="preload" as="fetch" crossorigin href="./atlas/scene-data-961f0eb93ccda1ae0e.bin">
-<link rel="preload" as="fetch" crossorigin href="./atlas/art-inputs-2eb353b731761bf65f.bin">
+<link rel="preload" as="fetch" crossorigin href="./atlas/scene-data-c920b4218c6721abee.bin">
+<link rel="preload" as="fetch" crossorigin href="./atlas/art-inputs-d46b9cdc1d1f66ee4e.bin">
 <link rel="preload" as="image" href="./atlas/214862ea991c4c8094.webp" media="(prefers-reduced-motion: reduce)">
 <style>@font-face {
   font-family: "DM Sans";
@@ -1684,7 +1684,7 @@ button {
   padding: 4px 7px;
   cursor: pointer;
 }</style>
-<link rel="preload" as="image" href="./atlas/2723dc74ac50225d1c.webp" fetchpriority="high"></head>
+<link id="arrival-image" rel="preload" as="image" href="./atlas/2723dc74ac50225d1c.webp" fetchpriority="high"></head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="icon-atlas" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5"/></symbol>
@@ -1727,6 +1727,7 @@ button {
 <optgroup label="Universidades"><option value="uag">UAG</option><option value="iteso">ITESO</option><option value="up-guadalajara">Universidad Panamericana</option><option value="tec-guadalajara">Tec de Monterrey</option></optgroup>
 <optgroup label="Barrios ilustrados"><option value="santa-tere">Santa Tere · Mercado Santa Tere</option><option value="chapalita">Chapalita · Jardín del Arte</option><option value="el-sauz">El Sauz · Unidad habitacional</option><option value="americana">Americana · Casa ITESO Clavigero</option><option value="nueve-esquinas">Las Nueve Esquinas · Rinconada y birrierías</option><option value="analco">Analco · Jardín de San Sebastián</option><option value="tlaquepaque-centro">Tlaquepaque Centro · Andador Independencia</option></optgroup>
 <optgroup label="Centro Histórico"><option value="cathedral">Catedral de Guadalajara</option><option value="theatre">Teatro Degollado</option><option value="government">Palacio de Gobierno</option><option value="cityHall">Palacio Municipal</option><option value="cabanas">Hospicio Cabañas</option><option value="market">Mercado Libertad</option></optgroup>
+<optgroup label="Patrimonio tapatío"><option value="casa-zuno">Casa Zuno</option><option value="casa-iteso-clavigero">Casa ITESO Clavigero</option><option value="teatro-experimental">Teatro Experimental</option></optgroup>
 <optgroup label="Americana"><option value="expiatorio">Templo Expiatorio</option><option value="parque-revolucion">Parque de la Revolución · Parque Rojo</option></optgroup>
 <optgroup label="Vallarta"><option value="arcos">Arcos de Guadalajara</option><option value="minerva">La Minerva</option></optgroup>
 <optgroup label="Independencia"><option value="jalisco">Estadio Jalisco</option><option value="toros">Plaza de Toros Nuevo Progreso</option></optgroup>
@@ -1792,14 +1793,14 @@ button {
         <p>Las azoteas y los patios parten de un recorte de la <a href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/ortofoto-historica-del-municipio-de-guadalajara-2017">ortofoto de Guadalajara de 2017</a> de Catastro del Estado de Jalisco, preparada por el IIEG, con proyección y color adaptados para esta vista (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Contiene datos modificados de <a href="https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2">Copernicus Sentinel‑2</a> del 31 de enero y del 2 de marzo de 2025, utilizados para el color general. En el Parque Morelos se estimaron las copas de los árboles con la fotografía aérea y las bandas roja e infrarroja del satélite.</p>
         <p>Los monumentos son interpretaciones ilustradas a partir de fotografías y planos. Las fachadas comunes, las especies de árboles y los peatones son ilustrativos. Los camiones siguen el trazo del GTFS y pasan bajo la Plaza Tapatía. Su posición y sus tiempos son simulados.</p>
         <p>Contornos de edificios de <a href="https://docs.overturemaps.org/guides/buildings/">Overture Maps</a>, incluidos datos de <a href="https://sites.research.google/gr/open-buildings/">Google Open Buildings</a>. Alturas registradas en OpenStreetMap y estimaciones satelitales de <a href="https://sites.research.google/gr/open-buildings/temporal/">Open Buildings 2.5D (2023)</a>, con volúmenes ilustrativos donde faltan mediciones o estimaciones. Los monumentos tienen un relieve acentuado para que se distingan a distancia.</p>
-        <p>Los portales, comercios y azoteas del primer cuadro tienen detalles ilustrativos. <a href="https://github.com/ocruzv/smallgdl/tree/main/tools/centro">Taller y referencias del Centro</a>.</p>
+        <p>Las fachadas de los barrios y las ilustraciones patrimoniales son interpretaciones basadas en cartografía y referencias locales. <a href="https://github.com/ocruzv/smallgdl/tree/main/tools/centro">Taller y referencias del Centro</a>.</p>
         <p>Referencias de <a href="https://commons.wikimedia.org/wiki/File:Catedral_de_Guadalajara_(septiembre_de_2023).jpg">la Catedral</a>, <a href="https://commons.wikimedia.org/wiki/File:Teatro_Degollado,_2025.jpg">el Teatro Degollado</a>, <a href="https://commons.wikimedia.org/wiki/File:Hospicio_Cabañas_(septiembre_de_2023).jpg">el Hospicio Cabañas</a>, <a href="https://commons.wikimedia.org/wiki/File:Plaza_de_la_Liberación_en_febrero_de_2026.jpg">la Plaza de la Liberación</a>, <a href="https://commons.wikimedia.org/wiki/File:Palacio_de_Gobierno_de_Jalisco_1.jpg">el Palacio de Gobierno</a> y <a href="https://commons.wikimedia.org/wiki/File:Palacio_Municipal_de_Guadalajara_JAL_01.jpg">el Palacio Municipal</a> y <a href="https://commons.wikimedia.org/wiki/File:GDLStatueQuetzalcoatl.JPG">la fuente de Quetzalcóatl</a>.</p>
-      <p>La capa en vivo consulta los embotellamientos de <a href="https://docs.tomtom.com/traffic-api/documentation/tomtom-maps/v1/traffic-incidents/incident-details">TomTom Traffic</a>. La separación y el ritmo de los autos representan la intensidad de la demora reportada en cada tramo. El ejemplo utiliza tres calles del Centro.</p><p>MUSA y Paraninfo · Ilustración del proyecto. Huella © OpenStreetMap / Overture Maps. Ortofoto de referencia de Catastro del Estado de Jalisco, preparada por el IIEG (2017).</p><p>Parque de la Revolución · Dibujo del atlas sobre geometría © colaboradores de OpenStreetMap (ODbL). Arbolado interpretado con la ortofoto de Catastro del Estado de Jalisco, preparada por el IIEG (2017, CC BY 4.0).</p></section>
+      <p>La capa en vivo consulta los embotellamientos de <a href="https://docs.tomtom.com/traffic-api/documentation/tomtom-maps/v1/traffic-incidents/incident-details">TomTom Traffic</a>. La separación y el ritmo de los autos representan la intensidad de la demora reportada en cada tramo. El ejemplo utiliza tres calles del Centro.</p><p>MUSA y Paraninfo · Ilustración del proyecto. Huella © OpenStreetMap / Overture Maps. Ortofoto de referencia de Catastro del Estado de Jalisco, preparada por el IIEG (2017).</p><p>Interpretación isométrica de Small GDL basada en la huella cartográfica y en las referencias de Coordinación General de Patrimonio de la UdeG (patrimonio.udg.mx/node/95).</p><p>Interpretación isométrica de Small GDL basada en la huella cartográfica y en las referencias de Sistema de Información Cultural, ficha 1249; ITESO, La construcción.</p><p>Interpretación isométrica de Small GDL basada en la huella cartográfica y en las referencias de Turismo Guadalajara, Teatro Experimental de Jalisco; ficha técnica 2025 de Artes Escénicas UdeG.</p><p>Parque de la Revolución · Dibujo del atlas sobre geometría © colaboradores de OpenStreetMap (ODbL). Arbolado interpretado con la ortofoto de Catastro del Estado de Jalisco, preparada por el IIEG (2017, CC BY 4.0).</p></section>
   <noscript>Activa JavaScript para explorar el mapa.</noscript>
 </section></main>
 
-<script id="atlas-config" type="application/json">{"scene":"./atlas/scene-data-961f0eb93ccda1ae0e.bin","art":"./atlas/art-inputs-2eb353b731761bf65f.bin","liveFlights":false}</script>
-<script defer src="./atlas/mapa-1eab13ea1f869085b0.js"></script>
+<script id="atlas-config" type="application/json">{"arrivalCentre":[-332.98627673052516,173.53636310831968],"scene":"./atlas/scene-data-c920b4218c6721abee.bin","art":"./atlas/art-inputs-d46b9cdc1d1f66ee4e.bin","liveFlights":false}</script>
+<script defer src="./atlas/mapa-7d7e8340b52dee303f.js"></script>
 </body>
 <!--Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
 
