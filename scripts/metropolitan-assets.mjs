@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join, basename } from "node:path";
 import { inflateSync, deflateSync } from "node:zlib";
 
-async function* records(dir, kind) {
+export async function* metropolitanRecords(dir, kind) {
   const base = join(dir, kind);
   const names = JSON.parse(await readFile(join(base, "indice.json")));
   for (const name of names) {
@@ -77,7 +77,7 @@ export async function applyMetropolitanAssets(metro, dir, target, emit) {
   const original = new Set(Object.keys(metro.cells)),
     cells = new Map();
   for (const kind of ["exterior", "catastro", "usos"]) {
-    for await (const item of records(dir, kind)) {
+    for await (const item of metropolitanRecords(dir, kind)) {
       let row = cells.get(item.key);
       if (!row) cells.set(item.key, (row = { i: item.i, j: item.j }));
       row[kind] = item.data;
@@ -102,12 +102,12 @@ export async function applyMetropolitanAssets(metro, dir, target, emit) {
     rec[0] = await emit("tejido-", ".bin", pack(parts));
     relative.add(key);
   }
-  for await (const { key, data } of records(dir, "ortofotos")) {
+  for await (const { key, data } of metropolitanRecords(dir, "ortofotos")) {
     const rec = (metro.cells[key] ??= [null, null, 0]);
     rec[1] = await emit("", ".webp", data.subarray(1));
     rec[2] = Math.max(rec[2] || 0, data[0] / 255);
   }
-  for await (const { key, data } of records(dir, "arbolado")) {
+  for await (const { key, data } of metropolitanRecords(dir, "arbolado")) {
     const rec = (metro.cells[key] ??= [null, null, 0]);
     (rec[3] ??= []).push(...JSON.parse(data));
   }

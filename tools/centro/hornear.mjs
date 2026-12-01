@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
-import { assetsDir, zonesDir } from "../../scripts/paths.mjs";
+import { metropolitanRecords } from "../../scripts/metropolitan-assets.mjs";
+import { root, assetsDir, zonesDir } from "../../scripts/paths.mjs";
 import { lock, digest, atomicFile } from "../../scripts/assets.mjs";
 
 import { writeScaledPlate } from "./miniatura.mjs";
@@ -21,6 +22,22 @@ images.barrios = dataURI(await readFile(join(zonesDir, "centro-historico", "fach
 for (const name of await readdir(join(dir, "materiales"))) {
   images[name.replace(/\.webp$/, "")] = dataURI(await readFile(join(dir, "materiales", name)));
 }
+// Read the same georeferenced roof and ground pixels as the neighbouring live cells.
+const [[west, south], [east, north]] = geometry.bounds;
+const photos = new Map();
+for await (const { i, j, key, data } of metropolitanRecords(join(root, "data/metropolis"), "ortofotos"))
+  if ((i + 1) * 512 > west && i * 512 < east && (j + 1) * 512 > south && j * 512 < north)
+    photos.set(key, data.subarray(1));
+const ground = [];
+for (let i = Math.floor(west / 512); i < Math.ceil(east / 512); i++)
+  for (let j = Math.floor(south / 512); j < Math.ceil(north / 512); j++) {
+    const key = i + "_" + j,
+      original = pack.metro.cells[key]?.[1];
+    const bytes =
+      photos.get(key) ?? (original && (await readFile(join(assetsDir, original.split("/").at(-1)))));
+    if (!bytes) throw Error("Falta ortofoto en el límite del Centro: " + key);
+    ground.push({ i, j, src: dataURI(bytes) });
+  }
 const script = await build({
   entryPoints: [join(dir, "lamina.js")],
   bundle: true,
@@ -36,7 +53,7 @@ try {
     (inputs) => {
       globalThis.paintInputs = inputs;
     },
-    { geometry, images, fronts },
+    { geometry, images, fronts, ground },
   );
   await page.addScriptTag({ content: script.outputFiles[0].text });
   const { size, scale, bleed, left, top, width, height } = pack;
@@ -44,12 +61,7 @@ try {
   const patches = [];
   for (const { x, y, image } of pack.tiles) {
     const tile = { x, y, size, scale, bleed };
-    const updated = await page.evaluate(async (tile) => {
-      const original = await globalThis.paintTile(tile, false);
-      const updated = await globalThis.paintTile(tile, true);
-      return original === updated ? null : updated;
-    }, tile);
-    if (!updated) continue;
+    const updated = await page.evaluate((tile) => globalThis.paintTile(tile, true), tile);
     const bytes = Buffer.from(updated, "base64");
     if (bytes.equals(await readFile(join(assetsDir, image.split("/").at(-1))))) continue;
     const file =

@@ -90,7 +90,22 @@ function redraw() {
     }
   }
 }
-function paintCentro(flying) {
+function paintCentro(flying, landing) {
+  const z = viewport.camera.z;
+  if (z <= 0.26) return;
+  const ctx = viewport.city;
+  ctx.save();
+  // The region already includes this illustration at the resolution of the adjacent streets.
+  const t = Math.min(1, (z - 0.26) / 0.26);
+  ctx.globalAlpha *= t * t * (3 - 2 * t);
+  paintCentroDetail(flying);
+  if (landing) {
+    const photo = detailCache.get(landing.src);
+    if (photo?.ready) placeRaster(photo.image, [landing.x, landing.y, landing.w, landing.h]);
+  }
+  ctx.restore();
+}
+function paintCentroDetail(flying) {
   const z = viewport.camera.z,
     viewLeft = viewport.camera.x - viewport.width / (2 * z),
     viewTop = viewport.camera.y - viewport.height / (2 * z);
@@ -194,10 +209,7 @@ function paintApproach() {
   }
   ctx.save();
   clipToLand(ctx);
-  paintCentro(true);
-  const patch = landingFor(x, y, z),
-    photo = patch && detailCache.get(patch.src);
-  if (photo?.ready) placeRaster(photo.image, [patch.x, patch.y, patch.w, patch.h]);
+  paintCentro(true, landingFor(x, y, z));
   ctx.restore();
   drawArrivalAir();
   drawLocator();

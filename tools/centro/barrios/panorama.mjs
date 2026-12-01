@@ -11,6 +11,7 @@ import { atomicFile, digest, lock } from "../../../scripts/assets.mjs";
 const base = process.argv[2] || "http://127.0.0.1:5173/";
 const pack = JSON.parse(gunzipSync(await readFile(join(assetsDir, lock.art))));
 const outer = process.argv.includes("--exterior");
+const centreOnly = !outer && process.argv.includes("--centro");
 const out = outer
   ? join(root, "data/metropolis/panorama")
   : join(zonesDir, "centro-historico", "panorama-barrios");
@@ -44,15 +45,15 @@ try {
   );
   await page.goto(base + "#vista=0,0,1.6", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => globalThis.readyToPaint?.(), null, { polling: 50 });
-  const patches = {};
+  const patches = centreOnly ? JSON.parse(await readFile(join(out, "indice.json"))) : {};
   const tiles = outer
     ? Object.fromEntries(Array.from({ length: 32 * 21 }, (_, n) => [(n % 32) + "_" + Math.floor(n / 32), null]))
     : pack.metro.panoramaTiles;
   for (const [key, src] of Object.entries(tiles)) {
     const [i, j] = key.split("_").map(Number);
     const bytes = await page.evaluate(
-      ([i, j, url]) => globalThis.paintRegion(i, j, url),
-      [i, j, src && new URL("./atlas/" + src.split("/").at(-1), base).href],
+      ([i, j, url, centreOnly]) => globalThis.paintRegion(i, j, url, centreOnly),
+      [i, j, src && new URL("./atlas/" + src.split("/").at(-1), base).href, centreOnly],
     );
     if (!bytes) continue;
     const tile = Buffer.from(bytes, "base64");

@@ -5,7 +5,14 @@ import { inversePlane, plane } from "../../../src/core/projection.js";
 import { cathedralCentre, neighbourhoodRadius } from "../../../src/places/barrios-centro.js";
 import { civicView } from "../../../src/places/civic.js";
 import { regionalBase } from "../../../src/render/metropolis.js";
-import { metro, metroCells, tileState, metPictures, localGroups } from "../../../src/tiles/metropolis.js";
+import {
+  illustration,
+  metro,
+  metroCells,
+  tileState,
+  metPictures,
+  localGroups,
+} from "../../../src/tiles/metropolis.js";
 
 import { drawOuterGround } from "../../../src/mobility/transit.js";
 import coverage from "../../../data/coverage.json" with { type: "json" };
@@ -22,7 +29,8 @@ async function picture(src) {
 }
 globalThis.readyToPaint = () => !!scene && !!metro && !!viewport.city;
 
-globalThis.paintRegion = async function (i, j, original) {
+let centreImage;
+globalThis.paintRegion = async function (i, j, original, centreOnly) {
   const outer = !original,
     span = outer ? 1600 : 800,
     radius = outer ? coverage.surroundingsMetres : neighbourhoodRadius;
@@ -38,14 +46,28 @@ globalThis.paintRegion = async function (i, j, original) {
   const mask = canvas(pixels).getContext("2d"),
     data = mask.createImageData(pixels, pixels);
   const [[west, south], [east, north]] = scene.bounds;
+  const corners = [
+    [left, top],
+    [left + span, top],
+    [left, top + span],
+    [left + span, top + span],
+  ].map(([x, y]) => inversePlane(x, y));
+  const eastings = corners.map((p) => p[0]),
+    northings = corners.map((p) => p[1]);
+  const nearCentre =
+    !outer &&
+    Math.min(...eastings) < east + 65 &&
+    Math.max(...eastings) > west - 65 &&
+    Math.min(...northings) < north + 65 &&
+    Math.max(...northings) > south - 65;
+  if (centreOnly && !nearCentre) return null;
   let changed = false;
   for (let y = 0; y < pixels; y++)
     for (let x = 0; x < pixels; x++) {
       const [e, n] = inversePlane(left + (x + 0.5) * step, top + (y + 0.5) * step);
-      const coreDistance = Math.max(west - e, e - east, south - n, n - north, 0);
       const distance = Math.hypot(e - cathedralCentre[0], n - cathedralCentre[1]);
       const edge = outer ? Math.min(radius - distance, distance - neighbourhoodRadius + 90) : radius - distance;
-      const alpha = Math.max(0, Math.min(1, edge / 75, coreDistance / 35));
+      const alpha = Math.max(0, Math.min(1, edge / 75));
       data.data[(y * pixels + x) * 4 + 3] = Math.round(255 * alpha);
       if (alpha > 0) changed = true;
     }
@@ -89,6 +111,32 @@ globalThis.paintRegion = async function (i, j, original) {
     ctx = result.getContext("2d");
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(flat, 0, 0, pixels, pixels);
+  if (nearCentre) {
+    centreImage ??= picture(illustration.overview);
+    const city = await centreImage;
+    ctx.save();
+    ctx.beginPath();
+    for (const [index, corner] of [
+      [west, south],
+      [east, south],
+      [east, north],
+      [west, north],
+    ].entries()) {
+      const [u, v] = plane(corner);
+      if (index === 0) ctx.moveTo((u - left) / step, (v - top) / step);
+      else ctx.lineTo((u - left) / step, (v - top) / step);
+    }
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(
+      city,
+      (illustration.left - left) / step,
+      (illustration.top - top) / step,
+      illustration.width / step,
+      illustration.height / step,
+    );
+    ctx.restore();
+  }
   ctx.globalCompositeOperation = "destination-in";
   ctx.drawImage(mask.canvas, 0, 0);
   ctx.globalCompositeOperation = "destination-over";

@@ -114,24 +114,37 @@ function clipToLand(ctx) {
 const art = {};
 const streetLife = artFiles.life;
 const plazaObjects = streetLife.props;
-const artReady = Promise.all(
-  Object.entries(artFiles.images).map(async ([name, src]) => {
-    const image = new Image();
-    image.src = src;
-    await image.decode();
-    art[name] = image;
+const photoWest = Math.floor(min[0] / 512) * 512,
+  photoNorth = Math.ceil(max[1] / 512) * 512;
+const groundPhoto = document.createElement("canvas");
+const groundResolution = 640 / 512;
+groundPhoto.width = (Math.ceil(max[0] / 512) * 512 - photoWest) * groundResolution;
+groundPhoto.height = (photoNorth - Math.floor(min[1] / 512) * 512) * groundResolution;
+async function picture(src) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+}
+let roofPattern;
+const artReady = Promise.all([
+  ...Object.entries(artFiles.images).map(async ([name, src]) => {
+    art[name] = await picture(src);
   }),
-).then(() => {
-  roofPattern = city.createPattern(art.ortho, "no-repeat");
-  if (art.orthoCore) corePattern = city.createPattern(art.orthoCore, "no-repeat");
+  ...globalThis.paintInputs.ground.map(async ({ i, j, src }) => {
+    const ctx = groundPhoto.getContext("2d");
+    ctx.drawImage(
+      await picture(src),
+      (i * 512 - photoWest) * groundResolution,
+      (photoNorth - (j + 1) * 512) * groundResolution,
+      640,
+      640,
+    );
+  }),
+]).then(() => {
+  roofPattern = city.createPattern(groundPhoto, "no-repeat");
   for (let i = 0; i < 4; i++) facadePatterns.push(city.createPattern(art["facade" + i], "repeat"));
 });
-let roofPattern, corePattern;
-const lonScale = 111320 * Math.cos((20.6768 * Math.PI) / 180);
-const coreBounds = [
-  [-103.3489, 20.6742],
-  [-103.3356, 20.6794],
-].map(([lon, lat]) => [(lon + 103.3429) * lonScale, (lat - 20.6768) * 110700]);
 const facadePatterns = [];
 const areaColors = { green: "#98aa798c", water: "#7aaca9cf", paving: "#d9c8a9c4" };
 const streetWidths = {
@@ -153,13 +166,10 @@ const streetWidths = {
 };
 const walkable = new Set(["pedestrian", "footway", "path"]);
 const arterial = new Set(["primary", "trunk", "secondary"]);
-function worldImageMatrix(elevation, core = false) {
-  const [lo, hi] = core ? coreBounds : [min, max];
-  const img = core ? art.orthoCore : art.ortho;
-  const [originX, originY] = cameraPoint([lo[0], hi[1]], elevation);
-  const sx = ((hi[0] - lo[0]) / img.width) * camera.z;
-  const sy = ((hi[1] - lo[1]) / img.height) * camera.z;
-  return new DOMMatrix([sx * cosine, sx * sine * tilt, -sy * sine, sy * cosine * tilt, originX, originY]);
+function worldImageMatrix(elevation) {
+  const [x, y] = cameraPoint([photoWest, photoNorth], elevation);
+  const k = camera.z / groundResolution;
+  return new DOMMatrix([k * cosine, k * sine * tilt, -k * sine, k * cosine * tilt, x, y]);
 }
 function plazaPaving() {
   const tex = document.createElement("canvas");
@@ -192,17 +202,6 @@ function paintLand() {
   clipToLand(city);
   roofPattern.setTransform(worldImageMatrix(0));
   polygon(city, rim, roofPattern);
-  if (corePattern) {
-    const [[l, b], [r, t]] = coreBounds;
-    const patch = [
-      [l, b],
-      [r, b],
-      [r, t],
-      [l, t],
-    ].map((p) => cameraPoint(p));
-    corePattern.setTransform(worldImageMatrix(0, true));
-    polygon(city, patch, corePattern);
-  }
   groundTransform(city);
   for (const [kind, points] of scene.areas) {
     polygon(
@@ -334,22 +333,9 @@ function paintBuilding(model) {
       ring.map((p) => cameraPoint(p, h)),
       true,
     );
-  const [[l, b], [r, t]] = coreBounds;
-  const core =
-    Boolean(corePattern) && outer.every((ring) => ring.every(([x, y]) => x >= l && x <= r && y >= b && y <= t));
-  const materialImage = core ? corePattern : roofPattern;
-  materialImage.setTransform(worldImageMatrix(h, core));
+  roofPattern.setTransform(worldImageMatrix(h));
   city.save();
-  if (strength)
-    city.filter =
-      "contrast(" +
-      (1 + 0.23 * strength) +
-      ") saturate(" +
-      (1 + 0.32 * strength) +
-      ") brightness(" +
-      (1 + 0.035 * strength) +
-      ")";
-  city.fillStyle = materialImage;
+  city.fillStyle = roofPattern;
   city.fill("evenodd");
   city.restore();
   city.strokeStyle = "rgba(83,76,65,.53)";

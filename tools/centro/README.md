@@ -2,6 +2,8 @@
 
 La lámina cubre la Cruz de Plazas, el Teatro Degollado, los pasajes de Plaza Tapatía, San Juan de Dios y el Cabañas. La cámara usa la proyección del visor. Las coordenadas de edición están en metros locales, con X hacia el este e Y hacia el norte.
 
+La lámina histórica toma el suelo y las azoteas de las mismas celdas de ortofoto que dibuja el visor alrededor del Centro. La panorámica metropolitana incorpora la lámina ya corregida antes de reducir su resolución. Así se conserva el color en los límites del primer cuadro y entre niveles de zoom.
+
 ## Editar una cuadra
 
 1. Localiza la huella en `geometria.json.gz`. Contiene anillos exteriores y patios, alturas, calles, áreas peatonales, fuentes y árboles en la misma cuadrícula. Los registros de `buildings` guardan anillos exteriores, patios, altura, semilla y monumento. San Juan de Dios lleva una sexta columna para distinguir la infraestructura de transporte.
@@ -34,3 +36,6 @@ El script `tools/centro/barrios/edificios.py` coteja la geometría del atlas con
 ## Carga del primer cuadro
 
 El vuelo usa un panorama ligero y una lámina de la Catedral ajustada al encuadre. Al explorar, el visor elige entre el mosaico intermedio, la lámina completa y los fragmentos visibles de 80 metros. Para regenerar los fragmentos y los dos encuadres de llegada desde los originales, ejecuta `python3 tools/centro/fragmentos.py` con Pillow y su codificador AVIF.
+
+
+Si solo cambia la lámina histórica, regenera sus variantes con `compactar.py` y `fragmentos.py`, compila el sitio y, con el servidor abierto, ejecuta `node tools/centro/barrios/panorama.mjs http://127.0.0.1:5173/ --centro`. Este paso actualiza las teselas que tocan el primer cuadro. Desde la raíz, `python tools/metropolis/panoramas.py "$ATLAS_ASSETS_DIR"` propaga el resultado a las vistas lejanas y al vuelo de llegada. Vuelve a compilar al terminar.

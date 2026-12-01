@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { cosine, sine, tilt } from "../src/core/projection.js";
 const base = process.argv[2] || "http://127.0.0.1:5173/";
 const browser = await chromium.launch(
   process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : { channel: "chrome" },
@@ -71,6 +72,48 @@ try {
     await page.close();
     console.log("Carga localizada verificada en la Catedral y el Cerro del Cuatro");
   }
+  // A mismatched photography source used to add a yellow cast right along the historic rectangle.
+  for (const [u, v, z] of [
+    [0, 75, 0.134],
+    [-1110, 18, 1.55],
+  ]) {
+    const page = await browser.newPage({ viewport: { width: 960, height: 840 }, reducedMotion: "reduce" });
+    await page.goto(base + "#vista=" + [u, v, z].join(","));
+    await page.waitForFunction(() => document.querySelector("#scale-bar")?.style.width);
+    await page.waitForLoadState("networkidle");
+    const cast = await page.evaluate(
+      async ({ u, v, z, cosine, sine, tilt }) => {
+        const urls = JSON.parse(document.querySelector("#atlas-config").textContent);
+        const response = await fetch(urls.scene);
+        const {
+          bounds: [[west, south], [east, north]],
+        } = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
+        const canvas = document.querySelector("#city"),
+          { width, height } = canvas;
+        const { data } = canvas.getContext("2d").getImageData(0, 0, width, height);
+        const sums = [0, 0],
+          counts = [0, 0];
+        for (let y = 0; y < height; y += 2)
+          for (let x = 0; x < width; x += 2) {
+            const a = u + (x + 0.5 - width / 2) / z,
+              b = (v + (y + 0.5 - height / 2) / z) / tilt;
+            const e = cosine * a + sine * b,
+              n = sine * a - cosine * b;
+            const d = Math.min(e - west, east - e, n - south, north - n);
+            if (Math.abs(d) < 12 || Math.abs(d) > 78) continue;
+            const side = d < 0 ? 0 : 1,
+              k = (width * y + x) * 4;
+            sums[side] += data[k] - data[k + 2];
+            counts[side]++;
+          }
+        return sums[1] / counts[1] - sums[0] / counts[0];
+      },
+      { u, v, z, cosine, sine, tilt },
+    );
+    assert.ok(Math.abs(cast) < 9, `Salto cromático en el perímetro del Centro a zoom ${z}: ${cast}`);
+    await page.close();
+  }
+  console.log("Color continuo en la vista del valle y junto al Parque del Refugio");
   for (const viewport of [
     { width: 1024, height: 760 },
     { width: 390, height: 844 },
