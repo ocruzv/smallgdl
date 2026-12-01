@@ -8,187 +8,225 @@
     {
       "x": 0,
       "y": -960,
-      "file": "cuadro-4-0-4ecd075b8fd5.webp"
+      "file": "cuadro-4-0-4ecd075b8fd5.webp",
+      "medium": "media-75af0241d9b4.webp"
     },
     {
       "x": 320,
       "y": -960,
-      "file": "cuadro-5-0-cda919df780c.webp"
+      "file": "cuadro-5-0-cda919df780c.webp",
+      "medium": "media-809ef41b7d67.webp"
     },
     {
       "x": 640,
       "y": -960,
-      "file": "cuadro-6-0-3752d89ae677.webp"
+      "file": "cuadro-6-0-3752d89ae677.webp",
+      "medium": "media-cb1a3890b9a5.webp"
     },
     {
       "x": -640,
       "y": -640,
-      "file": "cuadro-2-1-f648b8487d6b.webp"
+      "file": "cuadro-2-1-f648b8487d6b.webp",
+      "medium": "media-8f1c28d8b99d.webp"
     },
     {
       "x": -320,
       "y": -640,
-      "file": "cuadro-3-1-8fda9c68613e.webp"
+      "file": "cuadro-3-1-8fda9c68613e.webp",
+      "medium": "media-bb8f0ce15c92.webp"
     },
     {
       "x": 0,
       "y": -640,
-      "file": "cuadro-4-1-535b4c431f08.webp"
+      "file": "cuadro-4-1-535b4c431f08.webp",
+      "medium": "media-7d5a42c35f96.webp"
     },
     {
       "x": 320,
       "y": -640,
-      "file": "cuadro-5-1-3cbcd36a3817.webp"
+      "file": "cuadro-5-1-3cbcd36a3817.webp",
+      "medium": "media-d84f84349819.webp"
     },
     {
       "x": 640,
       "y": -640,
-      "file": "cuadro-6-1-f5801f33a766.webp"
+      "file": "cuadro-6-1-f5801f33a766.webp",
+      "medium": "media-33867845463b.webp"
     },
     {
       "x": 960,
       "y": -640,
-      "file": "cuadro-7-1-0756f28b50b6.webp"
+      "file": "cuadro-7-1-0756f28b50b6.webp",
+      "medium": "media-da5dec661fed.webp"
     },
     {
       "x": -1280,
       "y": -320,
-      "file": "cuadro-0-2-973642d8f000.webp"
+      "file": "cuadro-0-2-973642d8f000.webp",
+      "medium": "media-7d693ecaefe1.webp"
     },
     {
       "x": -960,
       "y": -320,
-      "file": "cuadro-1-2-06291217432f.webp"
+      "file": "cuadro-1-2-06291217432f.webp",
+      "medium": "media-f000f6064ab7.webp"
     },
     {
       "x": -640,
       "y": -320,
-      "file": "cuadro-2-2-089e907fe54e.webp"
+      "file": "cuadro-2-2-089e907fe54e.webp",
+      "medium": "media-5a57010fa037.webp"
     },
     {
       "x": -320,
       "y": -320,
-      "file": "cuadro-3-2-d79642a79a38.webp"
+      "file": "cuadro-3-2-d79642a79a38.webp",
+      "medium": "media-8603bb891c38.webp"
     },
     {
       "x": 0,
       "y": -320,
-      "file": "cuadro-4-2-ef3a142a418b.webp"
+      "file": "cuadro-4-2-ef3a142a418b.webp",
+      "medium": "media-fe9ab9eae503.webp"
     },
     {
       "x": 320,
       "y": -320,
-      "file": "cuadro-5-2-d32a4f1b3269.webp"
+      "file": "cuadro-5-2-d32a4f1b3269.webp",
+      "medium": "media-8d75638c967f.webp"
     },
     {
       "x": 640,
       "y": -320,
-      "file": "cuadro-6-2-787124f5eefa.webp"
+      "file": "cuadro-6-2-787124f5eefa.webp",
+      "medium": "media-d6dba0c0fd85.webp"
     },
     {
       "x": 960,
       "y": -320,
-      "file": "cuadro-7-2-a26c0539cfaa.webp"
+      "file": "cuadro-7-2-a26c0539cfaa.webp",
+      "medium": "media-89ccfa7d0c87.webp"
     },
     {
       "x": 1280,
       "y": -320,
-      "file": "cuadro-8-2-4ecfb2fdeba8.webp"
+      "file": "cuadro-8-2-4ecfb2fdeba8.webp",
+      "medium": "media-ea256b6fc3fa.webp"
     },
     {
       "x": -1280,
       "y": 0,
-      "file": "cuadro-0-3-58f093c0b3bf.webp"
+      "file": "cuadro-0-3-58f093c0b3bf.webp",
+      "medium": "media-773fc27fdc11.webp"
     },
     {
       "x": -960,
       "y": 0,
-      "file": "cuadro-1-3-ecca06047121.webp"
+      "file": "cuadro-1-3-ecca06047121.webp",
+      "medium": "media-ac72d8f20fe0.webp"
     },
     {
       "x": -640,
       "y": 0,
-      "file": "cuadro-2-3-439da1f217ee.webp"
+      "file": "cuadro-2-3-439da1f217ee.webp",
+      "medium": "media-e550f73f72a1.webp"
     },
     {
       "x": -320,
       "y": 0,
-      "file": "cuadro-3-3-809dfaec672a.webp"
+      "file": "cuadro-3-3-809dfaec672a.webp",
+      "medium": "media-502add9607f9.webp"
     },
     {
       "x": 0,
       "y": 0,
-      "file": "cuadro-4-3-017cdaa760bf.webp"
+      "file": "cuadro-4-3-017cdaa760bf.webp",
+      "medium": "media-79a4df938fe9.webp"
     },
     {
       "x": 320,
       "y": 0,
-      "file": "cuadro-5-3-67a7f3f4465b.webp"
+      "file": "cuadro-5-3-67a7f3f4465b.webp",
+      "medium": "media-f0107e5c9b6c.webp"
     },
     {
       "x": 640,
       "y": 0,
-      "file": "cuadro-6-3-2bcd4c07f341.webp"
+      "file": "cuadro-6-3-2bcd4c07f341.webp",
+      "medium": "media-b26ad2ffcf34.webp"
     },
     {
       "x": 960,
       "y": 0,
-      "file": "cuadro-7-3-48b87978cf09.webp"
+      "file": "cuadro-7-3-48b87978cf09.webp",
+      "medium": "media-19a4132b58bf.webp"
     },
     {
       "x": 1280,
       "y": 0,
-      "file": "cuadro-8-3-2789a4010965.webp"
+      "file": "cuadro-8-3-2789a4010965.webp",
+      "medium": "media-66b1aff04a6e.webp"
     },
     {
       "x": -960,
       "y": 320,
-      "file": "cuadro-1-4-8781b1649922.webp"
+      "file": "cuadro-1-4-8781b1649922.webp",
+      "medium": "media-89161eed2591.webp"
     },
     {
       "x": -640,
       "y": 320,
-      "file": "cuadro-2-4-f0bfdb2c45d4.webp"
+      "file": "cuadro-2-4-f0bfdb2c45d4.webp",
+      "medium": "media-93b5a6e0bb4f.webp"
     },
     {
       "x": -320,
       "y": 320,
-      "file": "cuadro-3-4-1d6fbdcb14d6.webp"
+      "file": "cuadro-3-4-1d6fbdcb14d6.webp",
+      "medium": "media-df6869502600.webp"
     },
     {
       "x": 0,
       "y": 320,
-      "file": "cuadro-4-4-45212007ce42.webp"
+      "file": "cuadro-4-4-45212007ce42.webp",
+      "medium": "media-4e73068ee178.webp"
     },
     {
       "x": 320,
       "y": 320,
-      "file": "cuadro-5-4-e19307feb979.webp"
+      "file": "cuadro-5-4-e19307feb979.webp",
+      "medium": "media-71686a577607.webp"
     },
     {
       "x": 640,
       "y": 320,
-      "file": "cuadro-6-4-ba51adb47064.webp"
+      "file": "cuadro-6-4-ba51adb47064.webp",
+      "medium": "media-768dc02c7d6b.webp"
     },
     {
       "x": -640,
       "y": 640,
-      "file": "cuadro-2-5-bcf5e636e149.webp"
+      "file": "cuadro-2-5-bcf5e636e149.webp",
+      "medium": "media-2cce9853acf9.webp"
     },
     {
       "x": -320,
       "y": 640,
-      "file": "cuadro-3-5-61e8dc140c0d.webp"
+      "file": "cuadro-3-5-61e8dc140c0d.webp",
+      "medium": "media-7052a86165d1.webp"
     },
     {
       "x": 0,
       "y": 640,
-      "file": "cuadro-4-5-570e2a23799d.webp"
+      "file": "cuadro-4-5-570e2a23799d.webp",
+      "medium": "media-0e1fe8e7afe1.webp"
     },
     {
       "x": 320,
       "y": 640,
-      "file": "cuadro-5-5-d2d3e7c386c9.webp"
+      "file": "cuadro-5-5-d2d3e7c386c9.webp",
+      "medium": "media-987a902b915c.webp"
     }
-  ]
+  ],
+  "preview": "miniatura-214862ea991c.webp"
 }

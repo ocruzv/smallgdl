@@ -5,6 +5,47 @@ const browser = await chromium.launch(
   process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : { channel: "chrome" },
 );
 try {
+  // Exercise the real arrival, which used to fetch the whole metropolitan panorama and both height grids.
+  {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: "no-preference",
+    });
+    const files = new Set();
+    const errors = [];
+    page.on("request", (r) => files.add(r.url()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(base, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => document.querySelector("#scale-bar")?.style.width);
+    await page.waitForLoadState("networkidle");
+    const { region, elevations, landmark } = await page.evaluate(async () => {
+      const config = JSON.parse(document.querySelector("#atlas-config").textContent);
+      const unpack = async (path) =>
+        new Response((await fetch(path)).body.pipeThrough(new DecompressionStream("gzip"))).json();
+      const [scene, art] = await Promise.all([unpack(config.scene), unpack(config.art)]);
+      const absolute = (path) => new URL(path, location.href).href;
+      return {
+        region: absolute(art.metro.overview),
+        elevations: scene.topography.grids.map((g) => absolute(g.samples)),
+        landmark: "cerro-del-cuatro",
+      };
+    });
+    assert.ok(
+      !files.has(region) && !elevations.some((f) => files.has(f)),
+      "La llegada a la Catedral descargó recursos del panorama o del relieve lejano",
+    );
+    await page.evaluate((id) => {
+      location.hash = "lugar=" + id;
+    }, landmark);
+    await page.waitForFunction(() => document.querySelector("#place-picker")?.value === "cerro-del-cuatro");
+    await page.waitForFunction(
+      (elevations) => performance.getEntriesByType("resource").some((r) => elevations.includes(r.name)),
+      elevations,
+    );
+    assert.deepEqual(errors, []);
+    await page.close();
+    console.log("Carga localizada verificada en la Catedral y el Cerro del Cuatro");
+  }
   for (const viewport of [
     { width: 1024, height: 760 },
     { width: 390, height: 844 },
@@ -41,17 +82,24 @@ try {
     assert.equal(await page.locator("#place-picker").inputValue(), "glorieta-piramide-del-sol");
     const minimap = page.locator("#minimap");
     assert.ok(await minimap.isVisible(), "El minimapa debe estar visible también en móvil");
-    await page.waitForFunction(() => {
-      // An empty cached background still shows the camera rectangle. Sample the map itself.
-      const canvas = document.querySelector("#minimap canvas");
-      const pixels = canvas.getContext("2d").getImageData(65, 50, 145, 80).data;
-      return new Set(new Uint32Array(pixels.buffer)).size > 1500;
-    }, null, { polling: 250 });
+    await page.waitForFunction(
+      () => {
+        // An empty cached background still shows the camera rectangle. Sample the map itself.
+        const canvas = document.querySelector("#minimap canvas");
+        const pixels = canvas.getContext("2d").getImageData(65, 50, 145, 80).data;
+        return new Set(new Uint32Array(pixels.buffer)).size > 1500;
+      },
+      null,
+      { polling: 250 },
+    );
     await minimap.click({ position: { x: 25, y: 25 } });
     assert.ok(await page.locator("#map-tip").isHidden());
     const contribute = page.getByRole("link", { name: "Mejora el mapa en GitHub" });
     assert.ok(await contribute.isVisible());
-    assert.equal(await contribute.getAttribute("href"), "https://github.com/ocruzv/smallgdl/blob/main/CONTRIBUTING.md");
+    assert.equal(
+      await contribute.getAttribute("href"),
+      "https://github.com/ocruzv/smallgdl/blob/main/CONTRIBUTING.md",
+    );
     await page.evaluate(() => (location.hash = "vista=-275,-950,0.2574"));
     await page.mouse.move(viewport.width * 0.52, viewport.height * 0.45);
     await page.mouse.wheel(0, 850);

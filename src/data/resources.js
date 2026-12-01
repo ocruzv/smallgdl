@@ -22,3 +22,9 @@ export function resourceURL(url) {
   element.remove();
   return blob;
 }
+
+export async function readManifest(url) {
+  const response = await fetch(resourceURL(url));
+  if (!response.ok) throw Error("No se pudo leer " + url);
+  return new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
+}

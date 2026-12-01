@@ -1,11 +1,10 @@
 import {
-  arrivalOverview,
+  regionImage,
   inRing,
   metro,
   metroCell,
   metroCells,
   metroClip,
-  metropolitanOverview,
   placeRaster,
   pointsAt,
   roadWidths,
@@ -39,13 +38,6 @@ function regionalBase() {
   tileState.metroTick++;
   viewport.city.save();
   metroClip(viewport.city);
-  placeRaster(metropolitanOverview.naturalWidth ? metropolitanOverview : arrivalOverview, [
-    -10680,
-    -6730,
-    5368 / 0.256,
-    3540 / 0.256,
-  ]);
-  drawPanoramaTiles();
   const z = viewport.camera.z,
     pointBox = visibleBox(),
     cull = visibleBox(240);
@@ -58,9 +50,13 @@ function regionalBase() {
     pointBox[1] > min[1] + 8 &&
     pointBox[2] < max[0] - 8 &&
     pointBox[3] < max[1] - 8;
+  // At street scale the orthophoto and buildings cover the panorama; medium tiles take over above 0.32.
+  const base = regionImage(!isCore && !viewport.fastTransit && z >= 0.13 && z < 0.32);
+  placeRaster(base, [-10680, -6730, 5368 / 0.256, 3540 / 0.256]);
+  if (!isCore) drawPanoramaTiles();
   const cells = [];
   let objects = [];
-  if (close) {
+  if (close && !isCore) {
     for (let i = Math.floor(cull[0] / 512); i <= Math.floor(cull[2] / 512); i++)
       for (let j = Math.floor(cull[1] / 512); j <= Math.floor(cull[3] / 512); j++) {
         const c = metroCell(i, j);

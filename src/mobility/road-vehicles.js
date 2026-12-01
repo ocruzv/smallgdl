@@ -3,6 +3,7 @@ import {
   centerDepth,
   highEnoughToSee,
   inRing,
+  localGroups,
   metPictures,
   metro,
   outlineBounds,
@@ -173,7 +174,7 @@ function fetchCarsForView() {
   for (let i = Math.floor(l / 512); i <= Math.floor(r / 512); i++)
     for (let j = Math.floor(b / 512); j <= Math.floor(t / 512); j++) {
       const key = i + "_" + j,
-        src = metro.cars[key];
+        src = metro.cars?.[key] || localGroups.get(i, j)?.cars;
       if (!src) continue;
       let paths = streetMotionCache.get(key);
       if (!paths) {

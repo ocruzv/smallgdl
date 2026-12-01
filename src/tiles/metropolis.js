@@ -1,4 +1,5 @@
 import { frontageIndex, neighbourhoodFront } from "../places/barrios-centro.js";
+import { spatialGroups } from "../data/spatial-groups.js";
 import { resourceURL } from "../data/resources.js";
 import { inversePlane } from "../core/projection.js";
 import { queueRedraw } from "../core/navigation.js";
@@ -15,6 +16,15 @@ const tileState = {
 
 let illustration;
 let overview;
+let fullCentre;
+function centreImage(full = false) {
+  if (full && !fullCentre && illustration.overview) fullCentre = loadPicture(illustration.overview);
+  return fullCentre?.naturalWidth ? fullCentre : overview;
+}
+function regionImage(full = false) {
+  if (full && !metropolitanOverview.src) metropolitanOverview = loadPicture(metro.overview);
+  return metropolitanOverview.naturalWidth ? metropolitanOverview : arrivalOverview;
+}
 let metro;
 let metroOrigin;
 let metU;
@@ -37,6 +47,7 @@ function loadPicture(src, done = queueRedraw) {
 let arrivalOverview;
 let metropolitanOverview;
 let metroCells;
+let localGroups;
 let neighbourhoodFronts;
 const roadWidths = [22, 19, 16, 12, 10, 7, 7, 6, 4.4, 4, 2.5, 2, 2, 3];
 const facadeMatrices = [];
@@ -96,9 +107,11 @@ function metroCell(i, j) {
   const key = i + "_" + j;
   const source = metro.cells[key];
   if (!source) return null;
+  const detail = localGroups.get(i, j);
   let entry = metroCells.get(key);
   if (entry) {
     entry.frame = tileState.metroTick;
+    if (detail?.trees) entry.trees = detail.trees;
     return entry;
   }
   entry = {
@@ -106,7 +119,7 @@ function metroCell(i, j) {
     roads: [],
     models: [],
     local: new Map(),
-    trees: source[3] || [],
+    trees: detail?.trees || source[3] || [],
     i,
     j,
     ortho: source[2] > 0.6,
@@ -276,17 +289,15 @@ function highEnoughToSee(point, h) {
 
 export function initTileState(art) {
   illustration = art;
-  overview = new Image();
-  overview.src = resourceURL(illustration.overview);
-  delete illustration.overview;
-  overview.decode().then(queueRedraw);
-  // Local metres share the projection of the original illustrated Centro.
+  overview = loadPicture(illustration.preview || illustration.overview);
+  fullCentre = illustration.preview ? null : overview;
   metro = illustration.metro;
+  localGroups = spatialGroups(metro.groups, queueRedraw);
   metroOrigin = scene.landmarks.cathedral;
   [metU, metV] = plane(metroOrigin);
   decodedPictures = new WeakSet();
   arrivalOverview = loadPicture(metro.arrivalOverview);
-  metropolitanOverview = loadPicture(metro.overview);
+  metropolitanOverview = new Image();
   for (const [key, src] of Object.entries(metro.art)) {
     Object.defineProperty(metPictures, key, {
       configurable: true,
@@ -318,6 +329,9 @@ export function initTileState(art) {
 }
 
 export {
+  centreImage,
+  regionImage,
+  localGroups,
   arrivalOverview,
   centerDepth,
   decodedPictures,

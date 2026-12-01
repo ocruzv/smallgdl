@@ -11,6 +11,53 @@ const terrainState = {
 };
 
 const groundGrids = [];
+let terrainSources;
+function requestTerrainForView() {
+  if (!viewport.width || !viewport.height) return;
+  const { x, y, z } = viewport.camera,
+    nx = z < 0.35 ? 19 : 7,
+    ny = z < 0.35 ? 13 : 5;
+  const visible = new Set();
+  let rugged = false;
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      const u = x + ((i / (nx - 1) - 0.5) * viewport.width) / z,
+        v = y + ((j / (ny - 1) - 0.5) * viewport.height) / z;
+      for (const grid of terrainSources) {
+        const gx = (cosine * u + (sine * v) / tilt - grid.origin[0]) / grid.step;
+        const gy = (grid.origin[1] - sine * u + (cosine * v) / tilt) / grid.step;
+        if (gx < 0 || gy < 0 || gx >= grid.w - 1 || gy >= grid.h - 1) continue;
+        visible.add(grid);
+        if (
+          !grid.rough ||
+          sampleGrid(
+            grid.rough,
+            grid.mw,
+            grid.mh,
+            (gx * (grid.mw - 1)) / (grid.w - 1),
+            (gy * (grid.mh - 1)) / (grid.h - 1),
+          ) >=
+            0.12 * 255
+        )
+          rugged = true;
+        break;
+      }
+    }
+  if (!rugged) return;
+  for (const grid of visible) {
+    if (grid.started || performance.now() < grid.retryAt) continue;
+    grid.started = true;
+    loadTerrainGrid(grid).catch((error) => {
+      grid.started = false;
+      grid.retryAt = performance.now() + 4000;
+      console.warn("Relieve", error.message);
+      setTimeout(() => {
+        lastTerrainFrame = null;
+        queueRedraw();
+      }, 4100);
+    });
+  }
+}
 let terrainView = null;
 let lastTerrainFrame = null;
 async function loadTerrainGrid({ samples, w, h, mw, mh, origin, step }) {
@@ -128,6 +175,7 @@ function beginTerrain() {
     last.h !== viewport.height ||
     last.grids !== groundGrids.length
   ) {
+    requestTerrainForView();
     lastTerrainFrame = {
       x: viewport.camera.x,
       y: viewport.camera.y,
@@ -395,8 +443,14 @@ function terrainRegionClip(ctx) {
 export function initTerrainState() {
   terrainState.terrainStage = null;
   terrainState.paintingFlatGround = false;
-  for (const grid of scene.topography.grids)
-    loadTerrainGrid(grid).catch((error) => console.warn("Relieve", error.message));
+  terrainSources = scene.topography.grids
+    .map((grid) => ({
+      ...grid,
+      rough: grid.mask ? Uint8Array.from(atob(grid.mask), (c) => c.charCodeAt(0)) : null,
+      started: false,
+      retryAt: 0,
+    }))
+    .sort((a, b) => a.step - b.step);
 }
 
 export { beginTerrain, finishTerrain, terrainOffset, terrainPickV, terrainRegionClip, terrainState };

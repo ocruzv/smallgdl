@@ -8,6 +8,7 @@ import { syncPlay } from "../mobility/animation.js";
 
 const arrivalState = {
   arrivalFlight: undefined,
+  destination: null,
   arrivalHaze: undefined,
 };
 
@@ -36,6 +37,7 @@ function startCathedralArrival() {
   let elapsedFlight = 0,
     last = 0;
   arrivalState.arrivalFlight = true;
+  arrivalState.destination = dest;
   arrivalState.arrivalHaze = 0.73;
   viewport.camera = {
     ...start,

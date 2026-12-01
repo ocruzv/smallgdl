@@ -1,6 +1,7 @@
 import { clamp, frame, length, plane, rise, scene, tilt, viewport } from "../core/viewport.js";
 import {
   inRing,
+  localGroups,
   inversePlane,
   metPictures,
   metroOrigin,
@@ -782,7 +783,7 @@ function edgeGround() {
   const cells = [];
   for (let i = Math.floor(l / 512) - 1; i <= Math.floor(r / 512) + 1; i++)
     for (let j = Math.floor(b / 512) - 1; j <= Math.floor(t / 512) + 1; j++) {
-      const cell = edgeCells.get(i + "_" + j);
+      const cell = edgeCells.get(i + "_" + j) || localGroups.get(i, j)?.edge;
       if (cell) {
         primeEdgeCell(cell);
         cells.push(cell);
@@ -1174,7 +1175,7 @@ export function initCivicState() {
         (o.stops ??= new Set()).add(stop);
       }
     }
-  edgeCells = new Map(Object.entries(civic.edge));
+  edgeCells = new Map(Object.entries(civic.edge || {}));
 }
 
 export {

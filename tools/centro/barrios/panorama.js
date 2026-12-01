@@ -5,7 +5,7 @@ import { inversePlane, plane } from "../../../src/core/projection.js";
 import { cathedralCentre, neighbourhoodRadius } from "../../../src/places/barrios-centro.js";
 import { civicView } from "../../../src/places/civic.js";
 import { regionalBase } from "../../../src/render/metropolis.js";
-import { metro, metroCells, metPictures } from "../../../src/tiles/metropolis.js";
+import { metro, metroCells, metPictures, localGroups } from "../../../src/tiles/metropolis.js";
 
 function canvas(size) {
   const c = document.createElement("canvas");
@@ -63,6 +63,7 @@ globalThis.paintRegion = async function (i, j, original) {
   render();
   // A downloaded cell gets a second pass once all decompressed geometries and art are ready.
   const cells = [...metroCells.values()].filter((c) => metro.cells[c.i + "_" + c.j]?.[0]);
+  await localGroups.ready();
   const deadline = performance.now() + 30000;
   while (cells.some((c) => !c.ready)) {
     if (performance.now() > deadline) throw Error("Celdas incompletas en " + i + "_" + j);

@@ -25,7 +25,7 @@ try {
   const marker = '<script id="atlas-config"';
   const index = html.indexOf(marker);
   if (index < 0) throw Error("Falta la configuración del visor");
-  let before = html.slice(0, index);
+  let before = html.slice(0, index).replace(/<link rel="preload" as="fetch"[^>]*>\n?/g, "");
   for (const path of new Set([...before.matchAll(/\.\/atlas\/[\w.-]+/g)].map((m) => m[0]))) {
     const mime = path.endsWith(".woff2")
       ? "font/woff2"

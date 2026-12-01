@@ -17,10 +17,10 @@ import { drawSkyGround, drawSkyLabels, flightState } from "../sky/flights.js";
 import { regionalBase } from "./metropolis.js";
 import { fetchCarsForView } from "../mobility/road-vehicles.js";
 import { collectWalks } from "../mobility/pedestrians.js";
-import { illustration, overview } from "../tiles/metropolis.js";
+import { illustration, centreImage, arrivalOverview, metroClip, placeRaster } from "../tiles/metropolis.js";
 import { drawGrades } from "./crossings.js";
 import { drawLazaroCardenas, drawVenuePerimeter } from "../places/venues.js";
-import { drawArrivalAir } from "../core/arrival.js";
+import { arrivalState, drawArrivalAir } from "../core/arrival.js";
 import { drawTrafficLayer } from "../mobility/traffic.js";
 import { drawLocator } from "../ui/explorer.js";
 import { positionLabels } from "../ui/map-labels.js";
@@ -28,8 +28,11 @@ import { drawVehicles } from "../mobility/animation.js";
 
 let publishedFrame = 0;
 let detailCache;
-function requestDetail(tile) {
-  let entry = detailCache.get(tile);
+function detailSource(tile, z) {
+  return tile.medium && z * viewport.dpr <= illustration.scale / 2 ? tile.medium : tile.image;
+}
+function requestDetail(source) {
+  let entry = detailCache.get(source);
   if (!entry) {
     const image = new Image();
     entry = {
@@ -37,12 +40,12 @@ function requestDetail(tile) {
       ready: false,
       frame: publishedFrame,
     };
-    detailCache.set(tile, entry);
-    image.src = resourceURL(tile.image);
+    detailCache.set(source, entry);
+    image.src = resourceURL(source);
     image
       .decode()
       .then(() => {
-        if (detailCache.get(tile) !== entry) return;
+        if (detailCache.get(source) !== entry) return;
         entry.ready = true;
         queueRedraw();
       })
@@ -70,26 +73,7 @@ function redraw() {
     }
   }
 }
-function paintMapFrame() {
-  viewport.staticFrame = 0;
-  publishedFrame++;
-  const terrainTarget = beginTerrain();
-  screenTransform(viewport.city);
-  viewport.city.fillStyle = "#e8e0ce";
-  viewport.city.fillRect(0, 0, viewport.width, viewport.height);
-  civicView();
-  if (!transitState.networkWide) drawAtlasPaper();
-  if (touchesOuterGround()) {
-    if (flightState.skyMode) drawSkyGround();
-    else drawOuterGround();
-    drawTerrainPhotos(true);
-    outsideCivic();
-  }
-  regionalBase();
-  fetchCarsForView();
-  collectWalks();
-  viewport.city.save();
-  clipToLand(viewport.city);
+function paintCentro(flying) {
   const z = viewport.camera.z,
     viewLeft = viewport.camera.x - viewport.width / (2 * z),
     viewTop = viewport.camera.y - viewport.height / (2 * z);
@@ -97,26 +81,37 @@ function paintMapFrame() {
     y0 = (illustration.top - viewTop) * z;
   viewport.city.imageSmoothingEnabled = true;
   viewport.city.imageSmoothingQuality = "high";
+  if (
+    x0 >= viewport.width ||
+    y0 >= viewport.height ||
+    x0 + illustration.width * z < 0 ||
+    y0 + illustration.height * z < 0
+  )
+    return;
+  const overview = centreImage(!flying && z * viewport.dpr > 0.42 && z * viewport.dpr <= 1.25);
   if (overview.complete && overview.naturalWidth) {
     viewport.city.drawImage(overview, x0, y0, illustration.width * z, illustration.height * z);
   }
   if (z * viewport.dpr > 1.25) {
     const s = illustration.size,
-      bleed = illustration.bleed,
-      sourcePad = bleed * illustration.scale,
-      sourceSize = s * illustration.scale;
+      bleed = illustration.bleed;
     for (const tile of illustration.tiles) {
       const tx = (tile.x - viewLeft) * z,
         ty = (tile.y - viewTop) * z;
       if (tx >= viewport.width || ty >= viewport.height || tx + s * z <= 0 || ty + s * z <= 0) continue;
-      const entry = requestDetail(tile);
-      if (!entry.ready) continue;
+      const source = detailSource(tile, z);
+      let entry = flying ? detailCache.get(source) : requestDetail(source);
+      if (!entry?.ready) entry = detailCache.get(source === tile.image ? tile.medium : tile.image);
+      if (!entry?.ready) continue;
       // Neighbouring tiles share one snapped edge. Extra source pixels provide
       // the filtering kernel with continuous image data on both sides.
       const left = Math.round(tx * viewport.dpr) / viewport.dpr,
         top = Math.round(ty * viewport.dpr) / viewport.dpr;
       const right = Math.round((tx + s * z) * viewport.dpr) / viewport.dpr,
         bottom = Math.round((ty + s * z) * viewport.dpr) / viewport.dpr;
+      const scale = entry.image.naturalWidth / (s + bleed * 2);
+      const sourcePad = bleed * scale,
+        sourceSize = s * scale;
       viewport.city.drawImage(
         entry.image,
         sourcePad,
@@ -136,6 +131,63 @@ function paintMapFrame() {
       .sort((a, b) => a[1].frame - b[1].frame);
     for (const [tile] of stale.slice(0, Math.max(0, detailCache.size - 18))) detailCache.delete(tile);
   }
+}
+// During the opening camera move the city is already drawn into registered rasters.
+// Request detail for the landing viewport once and paint the regular interactive scene on arrival.
+function paintApproach() {
+  const ctx = viewport.city,
+    { x, y, z } = arrivalState.destination;
+  screenTransform(ctx);
+  ctx.fillStyle = "#e8e0ce";
+  ctx.fillRect(0, 0, viewport.width, viewport.height);
+  drawAtlasPaper();
+  ctx.save();
+  metroClip(ctx);
+  placeRaster(arrivalOverview, [-10680, -6730, 5368 / 0.256, 3540 / 0.256]);
+  ctx.restore();
+  const w = viewport.width / (2 * z),
+    h = viewport.height / (2 * z);
+  if (z * viewport.dpr > 1.25)
+    for (const tile of illustration.tiles)
+      if (
+        tile.x < x + w &&
+        tile.x + illustration.size > x - w &&
+        tile.y < y + h &&
+        tile.y + illustration.size > y - h
+      )
+        requestDetail(detailSource(tile, z));
+  ctx.save();
+  clipToLand(ctx);
+  paintCentro(true);
+  ctx.restore();
+  drawArrivalAir();
+  drawLocator();
+}
+function paintMapFrame() {
+  viewport.staticFrame = 0;
+  publishedFrame++;
+  if (arrivalState.arrivalFlight) {
+    paintApproach();
+    return;
+  }
+  const terrainTarget = beginTerrain();
+  screenTransform(viewport.city);
+  viewport.city.fillStyle = "#e8e0ce";
+  viewport.city.fillRect(0, 0, viewport.width, viewport.height);
+  civicView();
+  if (!transitState.networkWide) drawAtlasPaper();
+  if (touchesOuterGround()) {
+    if (flightState.skyMode) drawSkyGround();
+    else drawOuterGround();
+    drawTerrainPhotos(true);
+    outsideCivic();
+  }
+  regionalBase();
+  fetchCarsForView();
+  collectWalks();
+  viewport.city.save();
+  clipToLand(viewport.city);
+  paintCentro(false);
   if (viewport.camera.z > 0.3) drawGrades();
   viewport.city.restore();
   drawVenuePerimeter();
@@ -155,6 +207,7 @@ function paintMapFrame() {
   drawLocator();
   positionLabels();
   civicNames();
+  const z = viewport.camera.z;
   const meters =
     [2000, 1000, 500, 200, 100, 50, 25, 10].find((m) => m * z <= (viewport.width < 550 ? 90 : 140)) || 10;
   document.querySelector("#scale-bar").style.width = meters * z + "px";

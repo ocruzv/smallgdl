@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { mkdir, readFile } from "node:fs/promises";
 import { root, outputDir, assetsDir, zonesDir } from "./paths.mjs";
 import { applyZones, placeOptions, readZones, zoneCredits } from "./zones.mjs";
+import { splitSpatialGroups } from "./spatial-groups.mjs";
 import { digest, lock, atomicFile, visitPack } from "./assets.mjs";
 
 // Keep resource URLs relative to the document so the very same export runs under / or /mapa/.
@@ -80,12 +81,14 @@ export async function buildAtlas({
     }
     const replacements = JSON.parse(await readFile(join(plates, "indice.json"), "utf8"));
     const originals = new Map(art.tiles.map((tile) => [tile.x + "," + tile.y, tile]));
-    for (const { x, y, file } of replacements.tiles) {
+    for (const { x, y, file, medium } of replacements.tiles) {
       const key = x + "," + y;
       const tile = originals.get(key);
       if (!tile || !/^cuadro-[0-9]+-[0-9]+-[a-f0-9]{12}\.webp$/.test(file))
         throw Error("Mosaico del Centro inválido o duplicado en " + key);
       tile.image = await emit("", ".webp", await readFile(join(plates, file)));
+      if (!/^media-[a-f0-9]{12}\.webp$/.test(medium)) throw Error("Mosaico intermedio inválido en " + key);
+      tile.medium = await emit("", ".webp", await readFile(join(plates, medium)));
       originals.delete(key);
     }
     const decks = new Set(replacements.bridges);
@@ -93,10 +96,19 @@ export async function buildAtlas({
     art.metro.depth = await emit("relieve-", ".bin", await readFile(join(plates, "profundidad.bin")));
     if (!/^panorama-[a-f0-9]{12}\.webp$/.test(replacements.panorama))
       throw Error("Panorama del Centro inválido");
+    art.preview = await emit("", ".webp", await readFile(join(plates, replacements.preview)));
     art.overview = await emit("", ".webp", await readFile(join(plates, replacements.panorama)));
   }
   applyZones(collections, scene, art.metro, artwork);
   const pack = (object) => gzipSync(JSON.stringify(object), { level: 7 });
+  // The slope mask is small enough to decide whether a view needs a full elevation grid.
+  for (const grid of scene.topography.grids) {
+    const samples = gunzipSync(await readFile(join(source, grid.samples.split("/").at(-1))));
+    const mask = samples.subarray(3 * grid.w * grid.h);
+    if (mask.length !== grid.mw * grid.mh) throw Error("Máscara de relieve incompleta");
+    grid.mask = mask.toString("base64");
+  }
+  await splitSpatialGroups(scene, art.metro, (cells) => emit("barrio-", ".bin", pack(cells)));
   const config = {
     scene: await emit("scene-data-", ".bin", pack(scene)),
     art: await emit("art-inputs-", ".bin", pack(art)),
@@ -107,6 +119,15 @@ export async function buildAtlas({
   const css = await readFile(join(root, "src/ui/map.css"), "utf8");
   const replacements = {
     MAP_CSS: css.trim(),
+    PRELOADS:
+      [config.scene, config.art]
+        .map((url) => '<link rel="preload" as="fetch" crossorigin href="' + url + '">')
+        .join("\n") +
+      (art.preview
+        ? '\n<link rel="preload" as="image" href="' +
+          art.preview +
+          '" media="(prefers-reduced-motion: reduce)">'
+        : ""),
     PLACE_OPTIONS: placeOptions(collections),
     ZONE_CREDITS: zoneCredits(collections),
     CONFIG: JSON.stringify(config),

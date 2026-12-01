@@ -8,9 +8,9 @@ import { plane } from "../src/core/projection.js";
 const plates = new URL("../zones/centro-historico/mosaicos/", import.meta.url);
 
 test("el panorama y los mosaicos del Centro coinciden con su índice", async () => {
-  const { tiles, panorama } = JSON.parse(await readFile(new URL("indice.json", plates)));
+  const { tiles, panorama, preview } = JSON.parse(await readFile(new URL("indice.json", plates)));
   assert.equal(new Set(tiles.map((t) => t.x + "," + t.y)).size, tiles.length);
-  for (const file of [panorama, ...tiles.map((t) => t.file)]) {
+  for (const file of [panorama, preview, ...tiles.flatMap((t) => [t.file, t.medium])]) {
     const bytes = await readFile(new URL(file, plates));
     assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
     const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);

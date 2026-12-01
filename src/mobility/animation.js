@@ -6,6 +6,7 @@ import { animateStreets } from "./road-vehicles.js";
 import { drawTransitVehicles } from "./transit.js";
 import { drawAircraft } from "../sky/flights.js";
 import { drawWeather } from "../sky/weather.js";
+import { arrivalState } from "../core/arrival.js";
 import { gestureTimer, scenePaintTime } from "../core/navigation.js";
 
 const clockState = {
@@ -98,6 +99,7 @@ function drawBus(point, angle, busPaint = null) {
 function drawVehicles() {
   screenTransform(busLayer);
   busLayer.clearRect(0, 0, viewport.width, viewport.height);
+  if (arrivalState.arrivalFlight) return;
   busLayer.save();
   metroClip(busLayer);
   animateFootTraffic();

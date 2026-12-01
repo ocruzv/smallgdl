@@ -1,10 +1,5 @@
-import { resourceURL } from "./data/resources.js";
+import { readManifest } from "./data/resources.js";
 import { startAtlas } from "./main.js";
-async function readManifest(url) {
-  const response = await fetch(resourceURL(url));
-  if (!response.ok) throw Error("No se pudo leer " + url);
-  return new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
-}
 async function boot() {
   const config = JSON.parse(document.getElementById("atlas-config").textContent);
   const [scene, illustration] = await Promise.all([readManifest(config.scene), readManifest(config.art)]);

@@ -27,7 +27,7 @@ import {
   metro,
   metropolitanOverview,
   outlineBounds,
-  overview,
+  centreImage,
   tileState,
 } from "../tiles/metropolis.js";
 import {
@@ -99,8 +99,9 @@ function gestureBackground() {
   ctx.scale(viewport.camera.z, viewport.camera.z);
   const region = metropolitanOverview.naturalWidth ? metropolitanOverview : arrivalOverview;
   if (region.naturalWidth) ctx.drawImage(region, -10680, -6730, 5368 / 0.256, 3540 / 0.256);
-  if (overview.naturalWidth)
-    ctx.drawImage(overview, illustration.left, illustration.top, illustration.width, illustration.height);
+  const centre = centreImage();
+  if (centre.naturalWidth)
+    ctx.drawImage(centre, illustration.left, illustration.top, illustration.width, illustration.height);
 }
 function previewGesture() {
   if (!paintedView || transitState.networkWide || viewport.moving || !viewport.width) return false;

@@ -8,6 +8,8 @@ import { chromium } from "playwright-core";
 import { assetsDir, zonesDir } from "../../scripts/paths.mjs";
 import { lock, digest, atomicFile } from "../../scripts/assets.mjs";
 
+import { writeScaledPlate } from "./miniatura.mjs";
+
 const dir = dirname(fileURLToPath(import.meta.url));
 const target = join(zonesDir, "centro-historico", "mosaicos");
 const pack = JSON.parse(gunzipSync(await readFile(join(assetsDir, lock.art))));
@@ -53,7 +55,8 @@ try {
     const file =
       "cuadro-" + (x - left) / size + "-" + (y - top) / size + "-" + digest(bytes).slice(0, 12) + ".webp";
     await atomicFile(join(target, file), bytes);
-    tiles.push({ x, y, file });
+    const medium = await writeScaledPlate(page, bytes, target, "media", ((size + 2 * bleed) * scale) / 2, 0.85);
+    tiles.push({ x, y, file, medium });
     patches.push({ x, y, image: dataURI(bytes) });
   }
   const overview = dataURI(await readFile(join(assetsDir, pack.overview.split("/").at(-1))));
@@ -92,9 +95,11 @@ try {
   const overviewBytes = Buffer.from(out, "base64");
   const panorama = "panorama-" + digest(overviewBytes).slice(0, 12) + ".webp";
   await atomicFile(join(target, panorama), overviewBytes);
+  const preview = await writeScaledPlate(page, overviewBytes, target, "miniatura", 1080, 0.74);
   await atomicFile(
     join(target, "indice.json"),
-    JSON.stringify({ panorama, bridges: geometry.bridges.map((way) => way.id), tiles }, null, 2) + "\n",
+    JSON.stringify({ panorama, preview, bridges: geometry.bridges.map((way) => way.id), tiles }, null, 2) +
+      "\n",
   );
   console.log(tiles.length + " mosaicos y una vista de conjunto");
 } finally {
