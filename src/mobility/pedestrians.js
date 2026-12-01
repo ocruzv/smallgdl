@@ -1,5 +1,5 @@
 import { busLayer, clamp, cosine, scene, sine, viewport } from "../core/viewport.js";
-import { highEnoughToSee, visibleBox } from "../tiles/metropolis.js";
+import { highEnoughToSee, localGroups, visibleBox } from "../tiles/metropolis.js";
 import { pathInView, prepareStreetPath, streetPoint } from "./road-vehicles.js";
 import { cameraPoint, segment } from "../render/geometry.js";
 import { elapsed } from "./animation.js";
@@ -25,7 +25,7 @@ function collectWalks() {
   for (let i = Math.floor(l / 512); i <= Math.floor(r / 512); i++)
     for (let j = Math.floor(b / 512); j <= Math.floor(t / 512); j++) {
       const k = i + "_" + j,
-        rows = pathLife.cells[k];
+        rows = localGroups.get(i, j)?.walks;
       if (!rows) continue;
       let paths = walkingCache.get(k);
       if (!paths) {

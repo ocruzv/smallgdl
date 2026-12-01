@@ -1,6 +1,6 @@
 // East and north in the atlas metre grid, using the surveyed Catedral footprint as the origin of the radius.
 export const cathedralCentre = [-425.61, 31.84];
-export const neighbourhoodRadius = 2000;
+export const neighbourhoodRadius = 5000;
 export function withinCentre(x, y) {
   return (x - cathedralCentre[0]) ** 2 + (y - cathedralCentre[1]) ** 2 <= neighbourhoodRadius ** 2;
 }
@@ -25,7 +25,11 @@ export function neighbourhoodFront(index, point, seed, height, use) {
           : y < -480
             ? [3, 6, 0, 2, 7]
             : [1, 3, 0, 6, 2];
-  return { home: housing[seed % housing.length], shop: shop ?? (use === 3 ? 10 : null) };
+  return {
+    outer: (x - cathedralCentre[0]) ** 2 + (y - cathedralCentre[1]) ** 2 > 2000 ** 2,
+    home: housing[seed % housing.length],
+    shop: shop ?? (use === 3 ? 10 : null),
+  };
 }
 
 // The wall coordinate system uses true metres. Only the ground storey receives a storefront.
@@ -70,6 +74,43 @@ export function paintNeighbourhoodFront(ctx, sheet, style, metres, height, seed)
     for (let j = 0; j < levels && upper > 0; j++)
       draw(upperCell, x, (j * upper) / levels, upper / levels + 0.013, 0.02, 0.43);
     draw(shop ?? front, x, upper, ground);
+  }
+  return true;
+}
+
+// The lower row contains workshops and retail bays. The upper row contains two- and
+// three-storey residential elevations. Keep the number of storeys plausible on taller walls.
+export function coloniaMaterial(style, use, height, metres, seed) {
+  if (!style) return null;
+  if (use === 3) return metres < 14 ? 4 : 5 + (seed % 2);
+  if (use === 4 && height < 8 && style.shop === null) return 7;
+  if (style.shop !== null || (use !== 1 && use !== 6)) return null;
+  if (height >= 10 && height <= 29) return 2 + (seed % 2);
+  if (style.outer && height >= 5 && height < 10 && seed % 3 !== 0) return seed % 2;
+  return null;
+}
+export function paintColoniaFront(ctx, sheet, cell, metres, height, seed) {
+  if (!sheet?.naturalWidth || metres < 2) return false;
+  const w = sheet.width / 4,
+    h = sheet.height / 2;
+  const bays = Math.min(16, Math.max(1, Math.round(metres / (cell >= 5 && cell <= 6 ? 18 : 10))));
+  const bw = metres / bays,
+    repeat = cell === 2 || cell === 3 ? Math.max(1, Math.round(height / 9.5)) : 1;
+  const bh = height / repeat;
+  for (let i = 0; i < bays; i++) {
+    const ix = cell <= 1 && bays > 3 && (i + seed) % 3 === 0 ? 1 - cell : cell;
+    for (let j = 0; j < repeat; j++)
+      ctx.drawImage(
+        sheet,
+        (ix % 4) * w + 1,
+        Math.floor(ix / 4) * h + 1,
+        w - 2,
+        h - 2,
+        i * bw,
+        j * bh,
+        bw + 0.01,
+        bh + 0.01,
+      );
   }
   return true;
 }

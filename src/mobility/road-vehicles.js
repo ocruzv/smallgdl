@@ -46,14 +46,13 @@ function drawCentroCar(v) {
   for (let j = top; j <= bottom; j++) {
     const mapY = j / 1.5 - 980;
     const depth = ground + 1.15 + (mapY - centre) * 0.35 - mapY;
-    const index = j * 5040,
-      rowInside = j >= 0 && j < 2940;
     const y = y0 + (j - top) * step;
     let run = left - 0.5,
       previous = 0,
       open = false;
     for (let i = left; i <= right; i++) {
-      const d = rowInside && i >= 0 && i < 5040 ? centerDepth[index + i] : 0;
+      const d = centerDepth.at(i, j);
+      if (d === undefined) return false;
       const delta = d ? clamp(depth - d * 0.5, -1, 1) : 1;
       if (delta > 0) {
         anyClear = true;

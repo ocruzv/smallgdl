@@ -27,7 +27,11 @@ load = lambda path: json.loads(gzip.decompress(path.read_bytes()))
 scene, art = (load(pack / lock[key]) for key in ("scene", "art"))
 core = load(root / "tools/centro/geometria.json.gz")
 centre = scene["landmarks"]["cathedral"]
-disk = Point(centre).buffer(2000, quad_segs=96)
+radius = 5000
+disk = Point(centre).buffer(radius, quad_segs=96)
+walk_disk = Point(centre).buffer(2000, quad_segs=96)
+walk_margin = walk_disk.buffer(18)
+parcel_margin = disk.buffer(200)
 projection = np.array([111320 * math.cos(math.radians(20.6768)), 110700])
 
 
@@ -54,7 +58,7 @@ def footprint(ring, holes):
         return
     l, b, r, t = poly.bounds
     mid = ((l + r) / 2, (t + b) / 2)
-    if math.dist(centre, mid) <= 2100:
+    if math.dist(centre, mid) <= radius + 100:
         parcels.append(poly)
         centres.append(mid)
 
@@ -64,7 +68,7 @@ for rings, holes, *_ in core["buildings"]:
         footprint(ring, holes if len(rings) == 1 else [])
 for key, cell in art["metro"]["cells"].items():
     i, j = map(int, key.split("_"))
-    if not cell[0] or not disk.buffer(200).intersects(
+    if not cell[0] or not parcel_margin.intersects(
         shapely.box(i * 512, j * 512, (i + 1) * 512, (j + 1) * 512)
     ):
         continue
@@ -124,7 +128,7 @@ for batch in pq.ParquetFile(source / "places.parquet").iter_batches(
             if poly.area > 4800:
                 continue
             mid = centres[idx]
-            if math.dist(centre, mid) > 2000:
+            if math.dist(centre, mid) > radius:
                 continue
             key = (math.floor(mid[0] * 2 + 0.5), math.floor(mid[1] * 2 + 0.5))
             score = (poly.distance(pt), math.dist(mid, pt.coords[0]), style)
@@ -135,7 +139,7 @@ existing = [
     LineString(points)
     for rows in scene["streetLife"]["cells"].values()
     for _, points in rows
-    if disk.intersects(LineString(points))
+    if walk_disk.intersects(LineString(points))
 ]
 walk_index = STRtree(existing)
 
@@ -169,7 +173,7 @@ for batch in pq.ParquetFile(source / "roads.parquet").iter_batches(
         if typ not in widths or row["subtype"] != "road":
             continue
         line = project(shapely.from_wkb(row["geometry"]))
-        if not disk.buffer(18).intersects(line):
+        if not walk_margin.intersects(line):
             continue
         if any(
             set(f["values"] or []) & {"is_bridge", "is_tunnel", "is_covered"}
@@ -202,7 +206,7 @@ for uid, line, width in candidates:
     for side in (-1, 1):
         curb = base.offset_curve(
             side * (width / 2 + 1.65), join_style="bevel"
-        ).intersection(disk)
+        ).intersection(walk_disk)
         if curb.is_empty:
             continue
         blocked = [

@@ -1,3 +1,4 @@
+import { readManifest } from "../data/resources.js";
 import { trafficPanel } from "./traffic-panel.js";
 import {
   focusPlace,
@@ -88,6 +89,7 @@ function togglePanel(id) {
   paneButtons.find((b) => (b.dataset.panel || "creditos") === id)?.setAttribute("aria-expanded", "true");
   if (id === "buscar") {
     searchBox.value = "";
+    loadStreetSearch();
     renderSearch();
     searchBox.focus();
   }
@@ -99,6 +101,37 @@ const folded = (s) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 let destinations;
+let streetStatus = "idle";
+async function loadStreetSearch() {
+  if (streetStatus === "loading" || streetStatus === "ready") return;
+  streetStatus = "loading";
+  try {
+    const rows = await readManifest(scene.streetIndex);
+    for (const [name, x, y] of rows)
+      if (name !== "Calzada Lázaro Cárdenas")
+        destinations.push({
+          name,
+          sub: "Calle · " + (districtAt(x, y)?.[0] || "Guadalajara"),
+          go: () => {
+            closePanel();
+            stopTour();
+            enterCity();
+            updateSelection(null);
+            const [u, v] = plane([x, y]);
+            glide({
+              x: u,
+              y: v,
+              z: 2.5,
+            });
+            showTip(name, districtAt(x, y)?.[0] || "Guadalajara");
+          },
+        });
+    streetStatus = "ready";
+  } catch {
+    streetStatus = "error";
+  }
+  if (openPane === "buscar") renderSearch();
+}
 function chooseDestination(item) {
   closePanel();
   stopTour();
@@ -144,7 +177,12 @@ function renderSearch() {
   if (!matches.length) {
     const li = document.createElement("li");
     li.className = "empty";
-    li.textContent = "Sin coincidencias";
+    li.textContent =
+      streetStatus === "loading"
+        ? "Buscando calles…"
+        : streetStatus === "error"
+          ? "No se cargaron las calles. Vuelve a abrir Buscar."
+          : "Sin coincidencias";
     searchResults.append(li);
   }
 }
@@ -645,25 +683,6 @@ export function initExplorerState() {
         name: d[0],
         sub: "Colonia · " + d[1],
         go: () => drawDistrict(d),
-      });
-  for (const [name, x, y] of scene.streets)
-    if (name !== "Calzada Lázaro Cárdenas")
-      destinations.push({
-        name,
-        sub: "Calle · " + (districtAt(x, y)?.[0] || "Guadalajara"),
-        go: () => {
-          closePanel();
-          stopTour();
-          enterCity();
-          updateSelection(null);
-          const [u, v] = plane([x, y]);
-          glide({
-            x: u,
-            y: v,
-            z: 2.5,
-          });
-          showTip(name, districtAt(x, y)?.[0] || "Guadalajara");
-        },
       });
   destinations.push(
     {

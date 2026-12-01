@@ -1,0 +1,272 @@
+{
+  "id": "patrimonio-tapatio",
+  "name": "Patrimonio tapatío",
+  "order": 73,
+  "places": [
+    {
+      "id": "casa-zuno",
+      "name": "Casa Zuno",
+      "short": "Casa Zuno",
+      "zone": "Americana",
+      "kind": "Arquitectura",
+      "coordinates": [
+        -103.3732404,
+        20.6707476
+      ],
+      "ring": [
+        [
+          -103.3732698,
+          20.6705715
+        ],
+        [
+          -103.3731018,
+          20.6705805
+        ],
+        [
+          -103.3731066,
+          20.6706166
+        ],
+        [
+          -103.3730297,
+          20.6706166
+        ],
+        [
+          -103.3730394,
+          20.670847
+        ],
+        [
+          -103.3731162,
+          20.6708425
+        ],
+        [
+          -103.3731162,
+          20.6707973
+        ],
+        [
+          -103.3730922,
+          20.6707973
+        ],
+        [
+          -103.3730874,
+          20.6706979
+        ],
+        [
+          -103.3731978,
+          20.6706889
+        ],
+        [
+          -103.3732074,
+          20.6708425
+        ],
+        [
+          -103.3732842,
+          20.6708379
+        ],
+        [
+          -103.3732698,
+          20.6705715
+        ]
+      ],
+      "top": 7.5,
+      "alias": "Casa de Tezontle | Archivo Histórico de la Universidad de Guadalajara",
+      "note": "La galería de arcos y los muros de tezontle dan a José Guadalupe Zuno y avenida Unión.",
+      "art": {
+        "file": "casa-zuno.webp",
+        "thumbnail": "casa-zuno-mini.webp",
+        "plate": [
+          -1864.547,
+          1698.617,
+          36.693,
+          31.66
+        ],
+        "credit": "Interpretación isométrica de Small GDL basada en la huella cartográfica y en las referencias de Coordinación General de Patrimonio de la UdeG (patrimonio.udg.mx/node/95)."
+      }
+    },
+    {
+      "id": "casa-iteso-clavigero",
+      "name": "Casa ITESO Clavigero",
+      "short": "Casa ITESO Clavigero",
+      "zone": "Americana",
+      "kind": "Arquitectura",
+      "coordinates": [
+        -103.3702573,
+        20.6707927
+      ],
+      "ring": [
+        [
+          -103.3703605,
+          20.6706979
+        ],
+        [
+          -103.3703077,
+          20.6706979
+        ],
+        [
+          -103.3703077,
+          20.6706482
+        ],
+        [
+          -103.3702357,
+          20.6706482
+        ],
+        [
+          -103.3702357,
+          20.6706708
+        ],
+        [
+          -103.3701685,
+          20.6706708
+        ],
+        [
+          -103.3701685,
+          20.6707792
+        ],
+        [
+          -103.3701493,
+          20.6707792
+        ],
+        [
+          -103.3701493,
+          20.6708063
+        ],
+        [
+          -103.3700245,
+          20.6708063
+        ],
+        [
+          -103.3700245,
+          20.6709418
+        ],
+        [
+          -103.3702405,
+          20.6709373
+        ],
+        [
+          -103.3702405,
+          20.6708831
+        ],
+        [
+          -103.3703653,
+          20.6708831
+        ],
+        [
+          -103.3703653,
+          20.6707747
+        ],
+        [
+          -103.3704085,
+          20.6707747
+        ],
+        [
+          -103.3704037,
+          20.670725
+        ],
+        [
+          -103.3703653,
+          20.670725
+        ],
+        [
+          -103.3703605,
+          20.6706979
+        ]
+      ],
+      "top": 10,
+      "alias": "Casa González Luna | Luis Barragán",
+      "note": "La antigua casa de Efraín González Luna conserva los arcos, la escalera exterior y los volúmenes de aplanado ocre de Luis Barragán.",
+      "art": {
+        "file": "casa-iteso-clavigero.webp",
+        "thumbnail": "casa-iteso-clavigero-mini.webp",
+        "plate": [
+          -1645.627,
+          1552.457,
+          32.357,
+          37.416
+        ],
+        "credit": "Interpretación isométrica de Small GDL basada en la huella cartográfica y en las referencias de Sistema de Información Cultural, ficha 1249; ITESO, La construcción."
+      }
+    },
+    {
+      "id": "teatro-experimental",
+      "name": "Teatro Experimental de Jalisco",
+      "short": "Teatro Experimental",
+      "zone": "Agua Azul",
+      "kind": "Arquitectura",
+      "coordinates": [
+        -103.3492954,
+        20.6606663
+      ],
+      "ring": [
+        [
+          -103.3495443,
+          20.660725
+        ],
+        [
+          -103.3496115,
+          20.6606031
+        ],
+        [
+          -103.3493763,
+          20.6604856
+        ],
+        [
+          -103.3493523,
+          20.6605308
+        ],
+        [
+          -103.3493139,
+          20.6605127
+        ],
+        [
+          -103.3492466,
+          20.6606211
+        ],
+        [
+          -103.349165,
+          20.660716
+        ],
+        [
+          -103.3490978,
+          20.6606799
+        ],
+        [
+          -103.349021,
+          20.6607883
+        ],
+        [
+          -103.3490738,
+          20.6608154
+        ],
+        [
+          -103.3491026,
+          20.6607928
+        ],
+        [
+          -103.3492706,
+          20.660865
+        ],
+        [
+          -103.3493907,
+          20.6606528
+        ],
+        [
+          -103.3495443,
+          20.660725
+        ]
+      ],
+      "top": 13,
+      "alias": "Erich Coufal | Teatro Experimental UdeG",
+      "note": "La escalinata lleva a la entrada entre muros blancos y de cantera. La escultura de Olivier Séguin preside el acceso.",
+      "art": {
+        "file": "teatro-experimental.webp",
+        "thumbnail": "teatro-experimental-mini.webp",
+        "plate": [
+          707.22,
+          1114.691,
+          38.015,
+          47.879
+        ],
+        "credit": "Interpretación isométrica de Small GDL basada en la huella cartográfica y en las referencias de Turismo Guadalajara, Teatro Experimental de Jalisco; ficha técnica 2025 de Artes Escénicas UdeG."
+      }
+    }
+  ]
+}

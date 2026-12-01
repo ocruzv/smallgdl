@@ -1,4 +1,5 @@
-import { paintNeighbourhoodFront } from "../places/barrios-centro.js";
+import { districtFrontFor } from "../tiles/metropolis.js";
+import { paintNeighbourhoodFront, coloniaMaterial, paintColoniaFront } from "../places/barrios-centro.js";
 import {
   decodedPictures,
   facadeMatrices,
@@ -251,12 +252,21 @@ function metroBuilding(m) {
       viewport.city.save();
       viewport.city.transform((r[0] - l[0]) / meters, (r[1] - l[1]) / meters, 0, drop / h, l[0], l[1]);
       if (z > 0.97 && Math.abs(dx) > 3.2) {
+        const barrio = front && m.use !== 2 ? districtFrontFor(m) : null;
+        const cell = barrio ? coloniaMaterial(barrio, m.use, h, meters, seed) : null;
         const districtFront =
-          front &&
-          m.barrio &&
-          m.use !== 2 &&
-          (h < 24 || m.barrio.shop !== null) &&
-          paintNeighbourhoodFront(viewport.city, metPictures["fachadas-barrios"], m.barrio, meters, h, seed);
+          barrio &&
+          ((cell !== null &&
+            paintColoniaFront(viewport.city, metPictures["fachadas-colonias"], cell, meters, h, seed)) ||
+            ((h < 24 || barrio.shop !== null) &&
+              paintNeighbourhoodFront(
+                viewport.city,
+                metPictures["fachadas-barrios"],
+                barrio,
+                meters,
+                h,
+                seed,
+              )));
         if (!districtFront) {
           if (house && front) drawHouseFront(m, variant, meters);
           else if (m.use === 3) drawWarehouseWall(m, front, meters);

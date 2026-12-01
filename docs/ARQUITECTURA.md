@@ -25,3 +25,5 @@
 | Imágenes y fuentes | WebP u otro formato identificado en la extensión. Las miniaturas y las cachés en memoria reducen las decodificaciones. |
 
 Los registros históricos incluyen geometrías y calibraciones dentro de los manifiestos base. Una colección los reutiliza con `base`. Las contribuciones nuevas pueden definirse enteramente en `zones/`, incluidos suelo, geometría e ilustración. Extender las redes de transporte o generar nuevas cuadrículas DEM exige producir esos insumos en su formato y acreditar sus fuentes.
+
+El buscador descarga el callejero al abrirse. Los recorridos peatonales y las fachadas comerciales comparten grupos espaciales con el tráfico. La máscara de oclusión del primer cuadro se divide sin pérdida en bloques de 512 × 512 muestras. Se descargan cuando una persona o vehículo visible los necesita. En zoom cercano, el cliente elige una lámina AVIF de resolución completa cuando existe y usa la WebP si falla su decodificación.

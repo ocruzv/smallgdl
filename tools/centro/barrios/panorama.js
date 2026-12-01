@@ -75,6 +75,7 @@ globalThis.paintRegion = async function (i, j, original) {
   // Include the trees, landmarks and wall styles selected during the first detailed pass.
   await Promise.all([...globalThis.bakePictures].filter((img) => img.src).map((img) => img.decode()));
   render();
+  globalThis.bakePictures.clear();
   const result = canvas(pixels),
     ctx = result.getContext("2d");
   ctx.imageSmoothingQuality = "high";

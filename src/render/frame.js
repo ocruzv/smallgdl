@@ -1,3 +1,4 @@
+import { drawOpeningRegion } from "../core/arrival-view.js";
 import { resourceURL } from "../data/resources.js";
 import { queueRedraw } from "../core/navigation.js";
 import { viewport } from "../core/viewport.js";
@@ -17,7 +18,7 @@ import { drawSkyGround, drawSkyLabels, flightState } from "../sky/flights.js";
 import { regionalBase } from "./metropolis.js";
 import { fetchCarsForView } from "../mobility/road-vehicles.js";
 import { collectWalks } from "../mobility/pedestrians.js";
-import { illustration, centreImage, arrivalOverview, metroClip, placeRaster } from "../tiles/metropolis.js";
+import { illustration, centreImage, arrivalOverview, metU, metV } from "../tiles/metropolis.js";
 import { drawGrades } from "./crossings.js";
 import { drawLazaroCardenas, drawVenuePerimeter } from "../places/venues.js";
 import { arrivalState, drawArrivalAir } from "../core/arrival.js";
@@ -29,9 +30,9 @@ import { drawVehicles } from "../mobility/animation.js";
 let publishedFrame = 0;
 let detailCache;
 function detailSource(tile, z) {
-  return tile.medium && z * viewport.dpr <= illustration.scale / 2 ? tile.medium : tile.image;
+  return tile.medium && z * viewport.dpr <= illustration.scale / 2 ? tile.medium : tile.compact || tile.image;
 }
-function requestDetail(source) {
+function requestDetail(source, fallback) {
   let entry = detailCache.get(source);
   if (!entry) {
     const image = new Image();
@@ -44,6 +45,11 @@ function requestDetail(source) {
     image.src = resourceURL(source);
     image
       .decode()
+      .catch((error) => {
+        if (!fallback || fallback === source) throw error;
+        image.src = resourceURL(fallback);
+        return image.decode();
+      })
       .then(() => {
         if (detailCache.get(source) !== entry) return;
         entry.ready = true;
@@ -100,8 +106,9 @@ function paintCentro(flying) {
         ty = (tile.y - viewTop) * z;
       if (tx >= viewport.width || ty >= viewport.height || tx + s * z <= 0 || ty + s * z <= 0) continue;
       const source = detailSource(tile, z);
-      let entry = flying ? detailCache.get(source) : requestDetail(source);
-      if (!entry?.ready) entry = detailCache.get(source === tile.image ? tile.medium : tile.image);
+      let entry = flying ? detailCache.get(source) : requestDetail(source, tile.image);
+      if (!entry?.ready)
+        entry = detailCache.get(source === tile.medium ? tile.compact || tile.image : tile.medium);
       if (!entry?.ready) continue;
       // Neighbouring tiles share one snapped edge. Extra source pixels provide
       // the filtering kernel with continuous image data on both sides.
@@ -141,10 +148,7 @@ function paintApproach() {
   ctx.fillStyle = "#e8e0ce";
   ctx.fillRect(0, 0, viewport.width, viewport.height);
   drawAtlasPaper();
-  ctx.save();
-  metroClip(ctx);
-  placeRaster(arrivalOverview, [-10680, -6730, 5368 / 0.256, 3540 / 0.256]);
-  ctx.restore();
+  drawOpeningRegion(ctx, arrivalOverview, viewport.camera, metU, metV, viewport.width, viewport.height);
   const w = viewport.width / (2 * z),
     h = viewport.height / (2 * z);
   if (z * viewport.dpr > 1.25)
@@ -155,7 +159,7 @@ function paintApproach() {
         tile.y < y + h &&
         tile.y + illustration.size > y - h
       )
-        requestDetail(detailSource(tile, z));
+        requestDetail(detailSource(tile, z), tile.image);
   ctx.save();
   clipToLand(ctx);
   paintCentro(true);

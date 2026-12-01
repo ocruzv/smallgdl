@@ -2,6 +2,7 @@
 const embedded = document.documentElement.hasAttribute("data-embedded");
 const urls = new Map();
 const mime = {
+  avif: "image/avif",
   webp: "image/webp",
   png: "image/png",
   jpg: "image/jpeg",

@@ -1,3 +1,4 @@
+import { plane } from "../src/core/projection.js";
 import { build } from "esbuild";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { join, resolve } from "node:path";
@@ -5,6 +6,8 @@ import { pathToFileURL } from "node:url";
 import { mkdir, readFile } from "node:fs/promises";
 import { root, outputDir, assetsDir, zonesDir } from "./paths.mjs";
 import { applyZones, placeOptions, readZones, zoneCredits } from "./zones.mjs";
+import { amendBuildingCell } from "./building-cells.mjs";
+import { splitDepth } from "./depth-tiles.mjs";
 import { splitSpatialGroups } from "./spatial-groups.mjs";
 import { digest, lock, atomicFile, visitPack } from "./assets.mjs";
 
@@ -56,13 +59,26 @@ export async function buildAtlas({
       artwork.set(key, await emit("", "." + asset.file.split(".").at(-1), data));
     }
   }
+  let depthSource = join(source, art.metro.depth.split("/").at(-1));
   if (collections.some((zone) => zone.id === "centro-historico")) {
     const centreDir = join(zones, "centro-historico");
     const plates = join(centreDir, "mosaicos");
+    const edits = JSON.parse(await readFile(join(centreDir, "edificios-5km.json"), "utf8"));
+    for (const [key, changes] of Object.entries(edits)) {
+      const cell = art.metro.cells[key];
+      if (!cell?.[0]) throw Error("Falta la celda metropolitana " + key);
+      const file = await readFile(join(source, cell[0].split("/").at(-1)));
+      cell[0] = await emit("edificios-", ".bin", amendBuildingCell(file, changes));
+    }
     const life = JSON.parse(await readFile(join(centreDir, "vida-barrios.json"), "utf8"));
     scene.neighbourhoodFronts = life.fronts;
     for (const [cell, walks] of Object.entries(life.walks))
       (scene.streetLife.cells[cell] ??= []).push(...walks);
+    art.metro.art["fachadas-colonias"] = await emit(
+      "",
+      ".webp",
+      await readFile(join(centreDir, "fachadas-colonias.webp")),
+    );
     art.metro.art["fachadas-barrios"] = await emit(
       "",
       ".webp",
@@ -80,6 +96,8 @@ export async function buildAtlas({
       art.metro.panoramaTiles[key] = await emit("", ".webp", await readFile(join(panoramaDir, file)));
     }
     const replacements = JSON.parse(await readFile(join(plates, "indice.json"), "utf8"));
+    const compactDir = join(centreDir, "detalle-avif");
+    const compact = JSON.parse(await readFile(join(compactDir, "indice.json"), "utf8"));
     const originals = new Map(art.tiles.map((tile) => [tile.x + "," + tile.y, tile]));
     for (const { x, y, file, medium } of replacements.tiles) {
       const key = x + "," + y;
@@ -88,12 +106,16 @@ export async function buildAtlas({
         throw Error("Mosaico del Centro inválido o duplicado en " + key);
       tile.image = await emit("", ".webp", await readFile(join(plates, file)));
       if (!/^media-[a-f0-9]{12}\.webp$/.test(medium)) throw Error("Mosaico intermedio inválido en " + key);
+      if (compact[file]) {
+        if (!/^[0-9a-f]{12}\.avif$/.test(compact[file])) throw Error("Lámina AVIF inválida");
+        tile.compact = await emit("", ".avif", await readFile(join(compactDir, compact[file])));
+      }
       tile.medium = await emit("", ".webp", await readFile(join(plates, medium)));
       originals.delete(key);
     }
     const decks = new Set(replacements.bridges);
     for (const crossing of scene.crossings) if (decks.has(crossing.id)) crossing.paintedDeck = true;
-    art.metro.depth = await emit("relieve-", ".bin", await readFile(join(plates, "profundidad.bin")));
+    depthSource = join(plates, "profundidad.bin");
     if (!/^panorama-[a-f0-9]{12}\.webp$/.test(replacements.panorama))
       throw Error("Panorama del Centro inválido");
     art.preview = await emit("", ".webp", await readFile(join(plates, replacements.preview)));
@@ -108,8 +130,12 @@ export async function buildAtlas({
     if (mask.length !== grid.mw * grid.mh) throw Error("Máscara de relieve incompleta");
     grid.mask = mask.toString("base64");
   }
+  art.metro.depth = await splitDepth(await readFile(depthSource), (data) => emit("profundidad-", ".bin", data));
+  scene.streetIndex = await emit("calles-", ".bin", pack(scene.streets));
+  delete scene.streets;
   await splitSpatialGroups(scene, art.metro, (cells) => emit("barrio-", ".bin", pack(cells)));
   const config = {
+    arrivalCentre: plane(scene.landmarks.cathedral),
     scene: await emit("scene-data-", ".bin", pack(scene)),
     art: await emit("art-inputs-", ".bin", pack(art)),
     liveFlights,
@@ -118,6 +144,7 @@ export async function buildAtlas({
   const html = await readFile(join(root, "src/ui/index.html"), "utf8");
   const css = await readFile(join(root, "src/ui/map.css"), "utf8");
   const replacements = {
+    ARRIVAL_IMAGE: art.metro.arrivalOverview,
     MAP_CSS: css.trim(),
     PRELOADS:
       [config.scene, config.art]

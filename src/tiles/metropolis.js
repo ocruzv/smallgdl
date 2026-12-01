@@ -1,4 +1,5 @@
 import { frontageIndex, neighbourhoodFront } from "../places/barrios-centro.js";
+import { centroDepth } from "./centro-depth.js";
 import { spatialGroups } from "../data/spatial-groups.js";
 import { resourceURL } from "../data/resources.js";
 import { inversePlane } from "../core/projection.js";
@@ -32,9 +33,8 @@ let metV;
 const regionRadius = 10000;
 const metPictures = {};
 let decodedPictures;
-function loadPicture(src, done = queueRedraw) {
-  const img = new Image();
-  img.src = resourceURL(src);
+function loadPicture(src, done = queueRedraw, img = new Image()) {
+  if (!img.src) img.src = resourceURL(src);
   img
     .decode()
     .then(() => {
@@ -49,6 +49,25 @@ let metropolitanOverview;
 let metroCells;
 let localGroups;
 let neighbourhoodFronts;
+const decodedFronts = new WeakMap();
+export function districtFrontFor(model) {
+  if (!model.barrio || model.frontsReady) return model.barrio;
+  const [x, y] = model.mid;
+  const area = localGroups.get(Math.floor(x / 512), Math.floor(y / 512));
+  if (!area) return model.barrio;
+  model.frontsReady = true;
+  if (area.fronts) {
+    if (!decodedFronts.has(area.fronts)) decodedFronts.set(area.fronts, frontageIndex(area.fronts));
+    model.barrio = neighbourhoodFront(
+      decodedFronts.get(area.fronts),
+      model.mid,
+      model.seed,
+      model.h,
+      model.use,
+    );
+  }
+  return model.barrio;
+}
 const roadWidths = [22, 19, 16, 12, 10, 7, 7, 6, 4.4, 4, 2.5, 2, 2, 3];
 const facadeMatrices = [];
 
@@ -260,13 +279,13 @@ function pointsAt(ring, h = 0) {
   return ring.map((q) => cameraPoint(q, h));
 }
 let centerDepth;
-let depthReady;
+
 function highEnoughToSee(point, h) {
   if (centerDepth && point[0] > min[0] && point[0] < max[0] && point[1] > min[1] && point[1] < max[1]) {
     const [u, v] = plane(point),
       x = Math.round((u + 1620) * 1.5),
       y = Math.round((v - h * rise + 980) * 1.5);
-    if (x >= 0 && x < 5040 && y >= 0 && y < 2940) return centerDepth[y * 5040 + x] * 0.5 < h * rise + 1.15;
+    if (x >= 0 && x < 5040 && y >= 0 && y < 2940) return centerDepth.at(x, y) * 0.5 < h * rise + 1.15;
   }
   for (const d of [3, 7, 12, 20, 35, 58]) {
     const x = point[0] + sine * d,
@@ -287,7 +306,7 @@ function highEnoughToSee(point, h) {
   return true;
 }
 
-export function initTileState(art) {
+export function initTileState(art, arrivalImage) {
   illustration = art;
   overview = loadPicture(illustration.preview || illustration.overview);
   fullCentre = illustration.preview ? null : overview;
@@ -296,7 +315,7 @@ export function initTileState(art) {
   metroOrigin = scene.landmarks.cathedral;
   [metU, metV] = plane(metroOrigin);
   decodedPictures = new WeakSet();
-  arrivalOverview = loadPicture(metro.arrivalOverview);
+  arrivalOverview = loadPicture(metro.arrivalOverview, queueRedraw, arrivalImage);
   metropolitanOverview = new Image();
   for (const [key, src] of Object.entries(metro.art)) {
     Object.defineProperty(metPictures, key, {
@@ -316,16 +335,7 @@ export function initTileState(art) {
   tileState.metroTick = 0;
   tileState.visibleCars = [];
   tileState.movingHits = [];
-  depthReady = fetch(resourceURL(metro.depth))
-    .then((response) => {
-      if (!response.ok) throw Error("No se pudo cargar el relieve del Centro");
-      return new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-    })
-    .then((buffer) => {
-      centerDepth = new Uint8Array(buffer);
-      queueRedraw();
-    })
-    .catch(() => {});
+  centerDepth = centroDepth(metro.depth, queueRedraw);
 }
 
 export {
@@ -335,7 +345,6 @@ export {
   arrivalOverview,
   centerDepth,
   decodedPictures,
-  depthReady,
   facadeMatrices,
   highEnoughToSee,
   illustration,

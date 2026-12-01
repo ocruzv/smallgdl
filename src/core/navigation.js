@@ -18,7 +18,7 @@ import {
 import { icon, labelLayer, labels } from "../ui/map-labels.js";
 import {
   arrivalOverview,
-  depthReady,
+  centerDepth,
   highEnoughToSee,
   illustration,
   metPictures,
@@ -597,11 +597,7 @@ export function initNavigationState() {
     }
   });
   document.querySelector("#carriage-view").addEventListener("click", async () => {
-    await Promise.all([
-      depthReady,
-      metPictures["calandria-frente"].decode(),
-      metPictures["calandria-espalda"].decode(),
-    ]);
+    await Promise.all([metPictures["calandria-frente"].decode(), metPictures["calandria-espalda"].decode()]);
     updateSelection(null);
     const anchor = scene.landmarks.cathedral,
       options = [];
@@ -610,18 +606,16 @@ export function initNavigationState() {
       for (let j = 0; j < n; j++) {
         const distance = (elapsed * 2.65 + (j / n + 0.007) * tr.total) % tr.total,
           p = streetPoint(tr, distance).p;
-        const clear = [0, 3, 8, 14].reduce(
-          (n, d) => n + (highEnoughToSee(streetPoint(tr, (distance + d) % tr.total).p, 3.6) ? 1 : 0),
-          0,
-        );
-        options.push({
-          p,
-          i,
-          j,
-          d: length(p, anchor) + (4 - clear) * 850 + (highEnoughToSee(p, 3.6) ? 0 : 1500),
-        });
+        const samples = [0, 3, 8, 14].map((d) => streetPoint(tr, (distance + d) % tr.total).p);
+        for (const sample of samples) highEnoughToSee(sample, 3.6);
+        options.push({ p, i, j, samples });
       }
     });
+    await centerDepth.ready();
+    for (const opt of options) {
+      const clear = opt.samples.filter((pt) => highEnoughToSee(pt, 3.6)).length;
+      opt.d = length(opt.p, anchor) + (4 - clear) * 850 + (highEnoughToSee(opt.p, 3.6) ? 0 : 1500);
+    }
     const v = options.sort((a, b) => a.d - b.d)[0];
     trackedCarriage = {
       i: v.i,

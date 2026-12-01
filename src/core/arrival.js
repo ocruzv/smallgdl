@@ -1,3 +1,4 @@
+import { openingCamera } from "./arrival-view.js";
 import { landmarkModels, screenTransform } from "../render/geometry.js";
 import { places } from "../places/catalog.js";
 import { clamp, frame, lerp, motion, rise, viewport } from "./viewport.js";
@@ -29,11 +30,7 @@ function startCathedralArrival() {
     queueRedraw();
     return;
   }
-  const start = {
-    x: metU + 245,
-    y: metV - 520,
-    z: clamp(Math.min(viewport.width / 14000, viewport.height / 9800), 0.03, 0.15),
-  };
+  const start = openingCamera(metU, metV, viewport.width, viewport.height);
   let elapsedFlight = 0,
     last = 0;
   arrivalState.arrivalFlight = true;

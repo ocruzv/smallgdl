@@ -36,7 +36,10 @@ test("la vida de barrio llega al anillo exterior en ocho direcciones", async () 
   const { walks, fronts } = JSON.parse(
     await readFile(new URL("../zones/centro-historico/vida-barrios.json", import.meta.url)),
   );
+  const walkingRadius = 2000;
   const edge = new Set();
+  const outerFronts = new Set();
+  assert.equal(radius, 5000);
   for (let i = 0; i < 8; i++) {
     const a = (i * Math.PI) / 4;
     const point = (r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
@@ -49,14 +52,100 @@ test("la vida de barrio llega al anillo exterior en ocho direcciones", async () 
       assert.ok(points.length >= 2 && [1, 2].includes(activity));
       for (const [x, y] of points) {
         const r = Math.hypot(x - cx, y - cy);
-        assert.ok(r <= radius + 0.072); // Coordinates are rounded to one decimetre.
-        if (r > radius - 150) edge.add((Math.round((Math.atan2(y - cy, x - cx) * 4) / Math.PI) + 8) % 8);
+        assert.ok(r <= walkingRadius + 0.072); // Coordinates are rounded to one decimetre.
+        if (r > walkingRadius - 150) edge.add((Math.round((Math.atan2(y - cy, x - cx) * 4) / Math.PI) + 8) % 8);
       }
     }
   assert.equal(edge.size, 8);
   const index = frontageIndex(fronts);
   for (const [x, y, material] of fronts) {
+    const dx = x / 2 - cx,
+      dy = y / 2 - cy;
+    const distance = Math.hypot(dx, dy);
+    assert.ok(distance < radius + 0.36);
+    if (distance > radius - 200) outerFronts.add((Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8);
     assert.ok(material >= 8 && material <= 11);
     assert.equal(neighbourhoodFront(index, [x / 2, y / 2], 123, 8, 1)?.shop, material);
   }
+  assert.equal(outerFronts.size, 8);
+});
+
+test("la máscara descargada por partes conserva cada píxel de oclusión", async () => {
+  const { splitDepth } = await import("../scripts/depth-tiles.mjs");
+  const field = await readFile(new URL("profundidad.bin", plates));
+  const tiles = [];
+  const { width, height, size, urls } = await splitDepth(field, async (bytes) => {
+    tiles.push(gunzipSync(bytes));
+    return tiles.length;
+  });
+  const rebuilt = Buffer.alloc(width * height);
+  const cols = Math.ceil(width / size);
+  urls.forEach((id, index) => {
+    if (id === null) return;
+    const x = (index % cols) * size,
+      y = Math.floor(index / cols) * size;
+    const w = Math.min(size, width - x),
+      h = Math.min(size, height - y);
+    const pixels = tiles[id - 1];
+    assert.equal(pixels.length, w * h);
+    for (let row = 0; row < h; row++) pixels.copy(rebuilt, (row + y) * width + x, row * w, (row + 1) * w);
+  });
+  assert.deepEqual(rebuilt, gunzipSync(field));
+});
+
+test("el detalle AVIF enlaza las láminas originales y reduce sus bytes", async () => {
+  const dir = new URL("../detalle-avif/", plates);
+  const variants = JSON.parse(await readFile(new URL("indice.json", dir)));
+  const { tiles } = JSON.parse(await readFile(new URL("indice.json", plates)));
+  const sources = new Set(tiles.map((t) => t.file));
+  for (const [file, compact] of Object.entries(variants)) {
+    assert.ok(sources.has(file));
+    const img = await readFile(new URL(compact, dir));
+    assert.equal(img.toString("ascii", 4, 12), "ftypavif");
+    assert.equal(compact, createHash("sha256").update(img).digest("hex").slice(0, 12) + ".avif");
+    assert.ok(img.length < (await readFile(new URL(file, plates))).length);
+  }
+});
+
+test("las correcciones respetan los patios, los índices de edificios y los materiales existentes", async () => {
+  const { amendBuildingCell } = await import("../scripts/building-cells.mjs");
+  const { deflateSync, inflateSync } = await import("node:zlib");
+  const words = (values) => {
+    const bytes = Buffer.alloc(values.length * 2);
+    values.forEach((v, i) => bytes.writeInt16LE(v, 2 * i));
+    return bytes;
+  };
+  const road = [-1, 1, 2, 0, 0, 50, 50];
+  const building = [12, 2, 4, 0, 0, 20, 0, 20, 20, 0, 20, 3, 4, 4, 8, 4, 8, 8];
+  const sections = [words([...road, ...building]), Buffer.from([4, 5, 6]), Buffer.from([11, 22])].map((b) =>
+    deflateSync(b),
+  );
+  const header = Buffer.alloc(12);
+  sections.forEach((b, i) => header.writeUInt32LE(b.length, 4 * i));
+  const original = Buffer.concat([header, ...sections]);
+  const add = [
+    {
+      height: 9,
+      rings: [
+        [
+          [30, 30],
+          [40, 30],
+          [40, 40],
+        ],
+      ],
+      front: [0, 4, 3],
+    },
+  ];
+  const updated = amendBuildingCell(original, { heights: [[0, 12, 15]], add });
+  let offset = 12;
+  const unpacked = sections.map((_, i) => {
+    const end = offset + updated.readUInt32LE(4 * i),
+      bytes = inflateSync(updated.subarray(offset, end));
+    offset = end;
+    return bytes;
+  });
+  assert.deepEqual(unpacked[0], words([...road, 15, ...building.slice(1), 9, 1, 3, 30, 30, 40, 30, 40, 40]));
+  assert.deepEqual(unpacked[1], Buffer.from([4, 5, 6, 0, 4, 3]));
+  assert.deepEqual(unpacked[2], Buffer.from([11, 22]));
+  assert.throws(() => amendBuildingCell(original, { heights: [[0, 13, 15]], add: [] }), /Altura incompatible/);
 });

@@ -9,12 +9,22 @@ export async function splitSpatialGroups(scene, metro, writeGroup) {
     const cells = groups.get(groupKey);
     (cells[key] ??= {})[field] = value;
   }
+  const frontsByCell = new Map();
+  for (const row of scene.neighbourhoodFronts ?? []) {
+    const key = Math.floor(row[0] / 1024) + "_" + Math.floor(row[1] / 1024);
+    if (!frontsByCell.has(key)) frontsByCell.set(key, []);
+    frontsByCell.get(key).push(row);
+  }
+  for (const [cell, rows] of frontsByCell) add(cell, "fronts", rows);
+  delete scene.neighbourhoodFronts;
   for (const [key, row] of Object.entries(metro.cells)) {
     if (row[3]?.length) add(key, "trees", row[3]);
     row.length = Math.min(row.length, 3);
   }
   for (const [key, runs] of Object.entries(metro.cars)) add(key, "cars", runs);
   for (const [key, edge] of Object.entries(scene.civic.edge)) add(key, "edge", edge);
+  for (const [key, rows] of Object.entries(scene.streetLife.cells)) add(key, "walks", rows);
+  delete scene.streetLife.cells;
   delete metro.cars;
   delete scene.civic.edge;
   metro.groups = Object.fromEntries(

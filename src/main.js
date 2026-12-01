@@ -23,12 +23,12 @@ import { initTrafficPanelState } from "./ui/traffic-panel.js";
 import { initExplorerState } from "./ui/explorer.js";
 import { initArrivalState } from "./core/arrival.js";
 
-export function startAtlas(scene, illustration, liveFlights) {
+export function startAtlas(scene, illustration, liveFlights, arrivalImage) {
   initViewport(scene);
   initCatalogState();
   initTerrainState();
   initGeometryState();
-  initTileState(illustration);
+  initTileState(illustration, arrivalImage);
   initCrossingState();
   initVenueState();
   initRoadState();

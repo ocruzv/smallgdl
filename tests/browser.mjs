@@ -18,13 +18,14 @@ try {
     await page.goto(base, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => document.querySelector("#scale-bar")?.style.width);
     await page.waitForLoadState("networkidle");
-    const { region, elevations, landmark } = await page.evaluate(async () => {
+    const { region, elevations, streetIndex, landmark } = await page.evaluate(async () => {
       const config = JSON.parse(document.querySelector("#atlas-config").textContent);
       const unpack = async (path) =>
         new Response((await fetch(path)).body.pipeThrough(new DecompressionStream("gzip"))).json();
       const [scene, art] = await Promise.all([unpack(config.scene), unpack(config.art)]);
       const absolute = (path) => new URL(path, location.href).href;
       return {
+        streetIndex: absolute(scene.streetIndex),
         region: absolute(art.metro.overview),
         elevations: scene.topography.grids.map((g) => absolute(g.samples)),
         landmark: "cerro-del-cuatro",
@@ -34,6 +35,15 @@ try {
       !files.has(region) && !elevations.some((f) => files.has(f)),
       "La llegada a la Catedral descargó recursos del panorama o del relieve lejano",
     );
+    assert.ok(!files.has(streetIndex), "El callejero se descargó antes de abrir Buscar");
+    await page.locator("[data-panel=buscar]").click();
+    await page.locator("#find-place").fill("Calle Garibaldi");
+    await page
+      .getByRole("button", { name: /^Calle Garibaldi/ })
+      .first()
+      .waitFor();
+    assert.ok(files.has(streetIndex), "Faltó descargar el callejero");
+    await page.keyboard.press("Escape");
     await page.evaluate((id) => {
       location.hash = "lugar=" + id;
     }, landmark);
