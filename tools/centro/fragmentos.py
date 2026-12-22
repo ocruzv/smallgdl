@@ -21,7 +21,7 @@ for tile in json.loads((centro / "mosaicos/indice.json").read_text())["tiles"]:
                 left, top = x * size, y * size
                 part = im.crop((left, top, left + size + pad * 2, top + size + pad * 2))
                 buf = BytesIO()
-                part.save(buf, "WEBP", method=4, quality=84)
+                part.save(buf, "WEBP", method=5, quality=78)
                 data = buf.getvalue()
                 name = sha256(data).hexdigest()[:12] + ".webp"
                 (out / name).write_bytes(data)
@@ -41,7 +41,7 @@ for left, top, width, height in [(-434, -88, 204, 456), (-558, -2, 452, 284)]:
         with Image.open(centro / "mosaicos" / tile["file"]) as im:
             landing.paste(im.crop((4, 4, 1284, 1284)), ((x-left)*4,(y-top)*4))
     buf = BytesIO()
-    landing.save(buf,"AVIF",quality=64,speed=6,max_threads=4)
+    landing.save(buf,"AVIF",quality=59,speed=6,max_threads=4)
     data = buf.getvalue()
     name = sha256(data).hexdigest()[:12]+".avif"
     (out/name).write_bytes(data)

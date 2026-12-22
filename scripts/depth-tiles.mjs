@@ -4,7 +4,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 export async function splitDepth(file, emit) {
   const width = 5040,
     height = 2940,
-    size = 512;
+    size = 256;
   const pixels = gunzipSync(file);
   if (pixels.length !== width * height) throw Error("Dimensiones de profundidad inválidas");
   const urls = [];

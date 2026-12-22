@@ -2,7 +2,7 @@ import { frontageIndex, neighbourhoodFront } from "../places/barrios-centro.js";
 import { centroDepth } from "./centro-depth.js";
 import { spatialGroups } from "../data/spatial-groups.js";
 import { resourceURL } from "../data/resources.js";
-import { cityRadius, inversePlane } from "../core/projection.js";
+import { cityRadius, inRing, inversePlane } from "../core/projection.js";
 import { queueRedraw } from "../core/navigation.js";
 import { cosine, plane, rise, scene, sine, tilt, viewport } from "../core/viewport.js";
 import { bbox, cameraPoint, max, min } from "../render/geometry.js";
@@ -41,7 +41,9 @@ function loadPicture(src, done = queueRedraw, img = new Image()) {
       decodedPictures.add(img);
       done();
     })
-    .catch(() => {});
+    .catch(() => {
+      if (!img.naturalWidth) done();
+    });
   return img;
 }
 let arrivalOverview;
@@ -122,6 +124,14 @@ function outlineBounds(rr) {
   }
   return [l, b, r, t];
 }
+// The padded geometry cache includes neighbours that could cast a shadow
+// or occlude a vehicle. Only fetch photography for visible ground or roofs.
+export function requestPhoto(entry) {
+  if (!entry?.photoSource || entry.photo) return;
+  entry.photo = loadPicture(entry.photoSource, () => {
+    if (metroCells.get(entry.i + "_" + entry.j) === entry) queueRedraw();
+  });
+}
 function metroCell(i, j) {
   const key = i + "_" + j;
   const detail = localGroups.get(i, j);
@@ -145,10 +155,7 @@ function metroCell(i, j) {
     ortho: source[2] > 0.6,
   };
   metroCells.set(key, entry);
-  if (source[1])
-    entry.photo = loadPicture(source[1], () => {
-      if (metroCells.get(key) === entry) queueRedraw();
-    });
+  entry.photoSource = source[1];
   if (!source[0]) {
     entry.ready = true;
     return entry;
@@ -274,15 +281,6 @@ function metroCell(i, j) {
       console.warn("Geometría de la tesela", key, e.message);
     });
   return entry;
-}
-function inRing(x, y, ring) {
-  let yes = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const a = ring[i],
-      b = ring[j];
-    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) yes = !yes;
-  }
-  return yes;
 }
 function pointsAt(ring, h = 0) {
   return ring.map((q) => cameraPoint(q, h));

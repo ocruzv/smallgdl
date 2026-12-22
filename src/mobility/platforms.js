@@ -491,7 +491,10 @@ function busBody(v) {
   );
   busLayer.restore();
 }
-function seeExchange() {
+export function exchangeKey(t, slot, i) {
+  return [t.id, t.d, slot, i].join(",");
+}
+function seeExchange(replay = null) {
   stopTour();
   closePanel();
   updateSelection(null);
@@ -509,7 +512,10 @@ function seeExchange() {
         if (r[2] - r[1] < 9 || !d.model || d.model.k === "access" || length(d.p, metroOrigin) > 9200) continue;
         const openSide = plane(localToMap(d, 0, d.side))[1] > plane(d.p)[1];
         const covered = d.p[0] > min[0] && d.p[0] < max[0] && d.p[1] > min[1] && d.p[1] < max[1];
-        const score = Math.abs(dt - 3) + (!openSide ? 9 : 0) + (covered ? 12 : 0) + (t.group === "MC" ? 0 : 3);
+        const score =
+          replay && replay === exchangeKey(t, j, i)
+            ? -1
+            : Math.abs(dt - 3) + (!openSide ? 9 : 0) + (covered ? 12 : 0) + (t.group === "MC" ? 0 : 3);
         if (score < rank) {
           best = {
             d,

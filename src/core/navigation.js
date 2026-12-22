@@ -48,10 +48,11 @@ import { places } from "../places/catalog.js";
 import { viewLazaroCardenas } from "../places/venues.js";
 import { placeLinks } from "../places/overlays.js";
 import { landmarkModels } from "../render/geometry.js";
-import { clockState, elapsed, syncPlay } from "../mobility/animation.js";
+import { clockState, syncPlay } from "../mobility/animation.js";
 import { focusTraffic, showTrafficTip } from "../ui/traffic-panel.js";
 import { trafficHit } from "../mobility/traffic.js";
-import { carriageRoutes, streetPoint } from "../mobility/road-vehicles.js";
+import { addPlaceActions, clearStory, interact, positionBells } from "../ui/stories.js";
+import { carriageDistance, carriageRoutes, streetPoint } from "../mobility/road-vehicles.js";
 import { atlasLandmarks } from "../render/panorama.js";
 
 let scenePaintTime = -1;
@@ -119,13 +120,17 @@ function previewGesture() {
   gestureBackdrop.style.transform = projectFrom(backdropView);
   const transform = projectFrom(paintedView);
   for (const layer of [viewport.cityCanvas, busCanvas, labelLayer]) layer.style.transform = transform;
+  // Reproject the tower buttons so their touch targets stay the same size during zoom.
+  positionBells();
   return true;
 }
 function interacting() {
   clearTimeout(gestureTimer);
   gestureTimer = setTimeout(finishGesture, 100);
 }
+export const background = { refresh: null };
 function queueRedraw() {
+  if (background.refresh) return background.refresh();
   if (!viewport.staticFrame)
     viewport.staticFrame = requestAnimationFrame((now) => {
       viewport.staticFrame = 0;
@@ -223,8 +228,10 @@ function showTip(title, detail) {
   };
   tip.replaceChildren(heading, note, x);
   tip.hidden = false;
+  if (places[viewport.selected]?.name === title) addPlaceActions(viewport.selected);
 }
 function updateSelection(key) {
+  clearStory();
   viewport.selected = key;
   civicState.civicFocus = null;
   civicState.stationFocus = null;
@@ -266,7 +273,7 @@ function focusPlace(key) {
   }
   if (place.neighborhood) {
     const [u, v, w, h] = place.rect;
-    const z = clamp(Math.max(viewport.width / w, viewport.height / h) * 1.19, 0.85, zoomMax);
+    const z = clamp(Math.max(viewport.width / w, viewport.height / h) * 1.2, 0.85, zoomMax);
     glide({
       x: u + w / 2,
       y: v + h / 2,
@@ -407,6 +414,13 @@ function pointerEnd(e) {
   const r = frame.getBoundingClientRect();
   const mx = e.clientX - r.left,
     my = e.clientY - r.top;
+  if (interact(mx, my)) return;
+  if (viewport.plate) {
+    updateSelection(null);
+    tip.hidden = true;
+    queueRedraw();
+    return;
+  }
   const air = airHits.findLast((o) => Math.hypot(o.x - mx, o.y - my) < o.r);
   if (air) {
     followFlight(air.f);
@@ -458,6 +472,24 @@ function pointerEnd(e) {
   }
 }
 let trackedCarriage = null;
+export function resumeCarriage(key) {
+  if (!/^\d+,\d+$/.test(key)) return;
+  const [i, j] = key.split(",").map(Number);
+  if (!carriageRoutes[i] || j >= (i === 0 ? 5 : 2)) return;
+  trackedCarriage = { i, j };
+  showTip("Calandria eléctrica", "Centro Histórico");
+}
+export function followCarriage() {
+  if (!trackedCarriage || trackedCarriage.pending || viewport.moving || gestureTimer) return;
+  const { i, j } = trackedCarriage,
+    tr = carriageRoutes[i];
+  const [x, y] = plane(streetPoint(tr, carriageDistance(tr, i, j)).p);
+  // Reuse the static frame between small movements of the carriage.
+  if (Math.hypot(x - viewport.camera.x, y - 7 - viewport.camera.y) * viewport.camera.z < 2.5) return;
+  viewport.camera.x = x;
+  viewport.camera.y = y - 7;
+  queueRedraw();
+}
 function bringMapIntoView() {
   if (matchMedia("(max-width:720px)").matches)
     frame.scrollIntoView({
@@ -532,6 +564,7 @@ export function initNavigationState() {
     };
     if (e.key in pan) {
       stopCamera();
+      trackedCarriage = null;
       const [dx, dy] = pan[e.key];
       viewport.camera.x += (dx * 70) / viewport.camera.z;
       viewport.camera.y += (dy * 70) / viewport.camera.z;
@@ -544,6 +577,7 @@ export function initNavigationState() {
       tip.hidden = true;
       updateSelection(null);
     } else return;
+    queueRedraw();
     e.preventDefault();
   });
   pointers = new Map();
@@ -551,7 +585,7 @@ export function initNavigationState() {
     if (e.button !== 0) return;
     stopCamera();
     trackedCarriage = null;
-    if (!pointers.size) dragged = false;
+    dragged = pointers.size > 0;
     pointers.set(e.pointerId, pointerPoint(e));
     mapInput.setPointerCapture(e.pointerId);
     mapInput.classList.add("dragging");
@@ -561,10 +595,11 @@ export function initNavigationState() {
     interacting();
     const previous = pointers.get(e.pointerId),
       next = pointerPoint(e);
-    pointers.set(e.pointerId, next);
     const dx = next[0] - previous[0],
       dy = next[1] - previous[1];
-    if (Math.hypot(dx, dy) > 0.25) dragged = true;
+    if (!dragged && Math.hypot(dx, dy) < 4) return;
+    dragged = true;
+    pointers.set(e.pointerId, next);
     const other = [...pointers].find(([id]) => id !== e.pointerId)?.[1];
     if (other) {
       const before = length(previous, other),
@@ -597,14 +632,19 @@ export function initNavigationState() {
     }
   });
   document.querySelector("#carriage-view").addEventListener("click", async () => {
-    await Promise.all([metPictures["calandria-frente"].decode(), metPictures["calandria-espalda"].decode()]);
     updateSelection(null);
+    const request = (trackedCarriage = { pending: true });
+    await Promise.allSettled([
+      metPictures["calandria-frente"].decode(),
+      metPictures["calandria-espalda"].decode(),
+    ]);
+    if (trackedCarriage !== request) return;
     const anchor = scene.landmarks.cathedral,
       options = [];
     carriageRoutes.forEach((tr, i) => {
       const n = i === 0 ? 5 : 2;
       for (let j = 0; j < n; j++) {
-        const distance = (elapsed * 2.65 + (j / n + 0.007) * tr.total) % tr.total,
+        const distance = carriageDistance(tr, i, j),
           p = streetPoint(tr, distance).p;
         const samples = [0, 3, 8, 14].map((d) => streetPoint(tr, (distance + d) % tr.total).p);
         for (const sample of samples) highEnoughToSee(sample, 3.6);
@@ -612,6 +652,7 @@ export function initNavigationState() {
       }
     });
     await centerDepth.ready();
+    if (trackedCarriage !== request) return;
     for (const opt of options) {
       const clear = opt.samples.filter((pt) => highEnoughToSee(pt, 3.6)).length;
       opt.d = length(opt.p, anchor) + (4 - clear) * 850 + (highEnoughToSee(opt.p, 3.6) ? 0 : 1500);

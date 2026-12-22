@@ -2,19 +2,30 @@ import { visibleDetail } from "../tiles/centre-detail.js";
 import { drawOpeningRegion } from "../core/arrival-view.js";
 import { resourceURL } from "../data/resources.js";
 import { queueRedraw } from "../core/navigation.js";
-import { viewport } from "../core/viewport.js";
+import { scene, viewport } from "../core/viewport.js";
 import { beginTerrain, finishTerrain, terrainState } from "../terrain/surface.js";
 import { clipToLand, screenTransform } from "./geometry.js";
 import { civicNames, civicView, historicStations, outsideCivic } from "../places/civic.js";
 import { drawNetwork, drawNetworkTerminals, drawOuterGround, transitState } from "../mobility/transit.js";
-import { atlasForeground, drawAtlasPaper } from "./panorama.js";
+import { positionBells } from "../ui/stories.js";
+import { coveringPlate, atlasForeground, drawAtlasPaper } from "./panorama.js";
 import { drawSummitMasts, drawTerrainPhotos, touchesOuterGround } from "../places/overlays.js";
 import { districtOutline } from "../places/districts.js";
+import { updateWeather } from "../sky/weather.js";
 import { drawSkyGround, drawSkyLabels, flightState } from "../sky/flights.js";
 import { regionalBase } from "./metropolis.js";
 import { fetchCarsForView } from "../mobility/road-vehicles.js";
 import { collectWalks } from "../mobility/pedestrians.js";
-import { illustration, centreImage, arrivalOverview, metU, metV, placeRaster } from "../tiles/metropolis.js";
+import {
+  metPictures,
+  tileState,
+  illustration,
+  centreImage,
+  arrivalOverview,
+  metU,
+  metV,
+  placeRaster,
+} from "../tiles/metropolis.js";
 import { drawGrades } from "./crossings.js";
 import { drawLazaroCardenas, drawVenuePerimeter } from "../places/venues.js";
 import { arrivalState, drawArrivalAir } from "../core/arrival.js";
@@ -221,6 +232,25 @@ function paintMapFrame() {
     paintApproach();
     return;
   }
+  updateWeather();
+  viewport.plate = !transitState.networkWide && !viewport.fastTransit && coveringPlate();
+  if (viewport.plate) {
+    const plate = metPictures[viewport.plate];
+    if (!plate || (plate.complete && !plate.naturalWidth)) viewport.plate = null;
+  }
+  if (viewport.plate) {
+    const key = viewport.plate;
+    const img = metPictures[key];
+    screenTransform(viewport.city);
+    viewport.city.fillStyle = "#e8e0ce";
+    viewport.city.fillRect(0, 0, viewport.width, viewport.height);
+    viewport.city.imageSmoothingQuality = "high";
+    if (img.naturalWidth) placeRaster(img, scene.neighborhoods[key].rect);
+    else placeRaster(arrivalOverview, [-10680, -6730, 5368 / 0.256, 3540 / 0.256]);
+    transitState.stationHits = [];
+    tileState.movingHits = [];
+    return finishFrame();
+  }
   const terrainTarget = beginTerrain();
   screenTransform(viewport.city);
   viewport.city.fillStyle = "#e8e0ce";
@@ -234,11 +264,13 @@ function paintMapFrame() {
     outsideCivic();
   }
   regionalBase();
-  fetchCarsForView();
-  collectWalks();
+  if (!viewport.fastTransit) {
+    fetchCarsForView();
+    collectWalks();
+  }
   viewport.city.save();
   clipToLand(viewport.city);
-  paintCentro(false);
+  paintCentro(viewport.fastTransit);
   if (viewport.camera.z > 0.3) drawGrades();
   viewport.city.restore();
   drawVenuePerimeter();
@@ -254,15 +286,19 @@ function paintMapFrame() {
   drawSummitMasts();
   if (flightState.skyMode) drawSkyLabels();
   else if (transitState.showStops) drawNetworkTerminals();
+  finishFrame();
+}
+function finishFrame() {
   drawLocator();
   positionLabels();
-  civicNames();
+  positionBells();
+  if (!viewport.plate) civicNames();
   const z = viewport.camera.z;
   const meters =
     [2000, 1000, 500, 200, 100, 50, 25, 10].find((m) => m * z <= (viewport.width < 550 ? 90 : 140)) || 10;
   document.querySelector("#scale-bar").style.width = meters * z + "px";
   document.querySelector("#scale-value").textContent = meters >= 1000 ? meters / 1000 + " km" : meters + " m";
-  drawVehicles();
+  drawVehicles(true);
 }
 
 export function initFrameState() {

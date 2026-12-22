@@ -1,10 +1,12 @@
+import { addRoofRelief, roofAxis } from "./roofs.js";
+import { world } from "../experiences/calendar.js";
 import { drawMetropolitanWall, roofPattern } from "../places/tejido-metropolitano.js";
-import { districtFrontFor } from "../tiles/metropolis.js";
 import { paintNeighbourhoodFront, coloniaMaterial, paintColoniaFront } from "../places/barrios-centro.js";
 import {
   decodedPictures,
+  districtFrontFor,
+  requestPhoto,
   facadeMatrices,
-  inRing,
   metPictures,
   metro,
   metroCells,
@@ -101,94 +103,6 @@ function drawSideWall(m, meters) {
   viewport.city.fillStyle = "#faf0da70";
   viewport.city.fillRect(0, 0.16, meters, 0.17);
 }
-function roofPoint(m) {
-  const [left, bottom, right, top] = m.b;
-  for (let k = 0; k < 4; k++) {
-    const fx = 0.23 + ((m.seed + 17 * k) % 47) / 88,
-      fy = 0.22 + ((m.seed * 3 + 23 * k) % 51) / 90;
-    const x = left + (right - left) * fx,
-      y = bottom + (top - bottom) * fy;
-    if (
-      [
-        [-1.9, -1.9],
-        [1.9, -1.9],
-        [1.9, 1.9],
-        [-1.9, 1.9],
-      ].every(
-        ([a, b]) => inRing(x + a, y + b, m.rings[0]) && !m.rings.slice(1).some((r) => inRing(x + a, y + b, r)),
-      )
-    )
-      return [x, y];
-  }
-  return null;
-}
-function drawRoofFixture(m, z) {
-  if (m.roofPoint === undefined) m.roofPoint = roofPoint(m);
-  if (!m.roofPoint) return;
-  const p = m.roofPoint,
-    base = cameraPoint(p, m.h),
-    x = base[0],
-    y = base[1];
-  if (m.seed % 6 === 0) {
-    // Small rooftop headhouse with the rotation of the parcel.
-    const r = m.rings[0],
-      i = m.front < r.length ? m.front : 0,
-      a = r[i],
-      b = r[(i + 1) % r.length];
-    const n = length(a, b) || 1,
-      dx = (b[0] - a[0]) / n,
-      dy = (b[1] - a[1]) / n;
-    const rect = [
-      [-1.25, -1],
-      [1.25, -1],
-      [1.25, 1],
-      [-1.25, 1],
-    ].map(([u, v]) => [p[0] + dx * u - dy * v, p[1] + dy * u + dx * v]);
-    const wall = pointsAt(rect, m.h),
-      cap = pointsAt(rect, m.h + 1.65);
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4;
-      if (cap[j][0] > cap[i][0])
-        polygon(
-          viewport.city,
-          [cap[i], cap[j], wall[j], wall[i]],
-          cap[j][1] > cap[i][1] ? "#b99e83" : "#978977",
-        );
-    }
-    polygon(viewport.city, cap, "#d3bda0");
-  } else {
-    // Tank lid, cylindrical shell, two ribs and a small cast shadow.
-    const radius = (0.52 + (m.seed % 4) * 0.07) * z,
-      high = z * 1.12,
-      top = y - high;
-    viewport.city.fillStyle = "#403f353d";
-    viewport.city.beginPath();
-    viewport.city.ellipse(
-      x + radius * 0.82,
-      y + radius * 0.23,
-      radius * 1.35,
-      radius * 0.54,
-      0,
-      0,
-      Math.PI * 2,
-    );
-    viewport.city.fill();
-    viewport.city.fillStyle = m.seed % 11 === 0 ? "#a6a492" : "#545953";
-    viewport.city.fillRect(x - radius, top, radius * 2, high);
-    viewport.city.beginPath();
-    viewport.city.ellipse(x, y, radius, radius * 0.37, 0, 0, Math.PI);
-    viewport.city.fill();
-    viewport.city.fillStyle = m.seed % 11 === 0 ? "#cac7ad" : "#7f8479";
-    viewport.city.beginPath();
-    viewport.city.ellipse(x, top, radius, radius * 0.43, 0, 0, 2 * Math.PI);
-    viewport.city.fill();
-    if (z > 2.1) {
-      viewport.city.fillStyle = "#3e413bae";
-      viewport.city.fillRect(x - radius * 0.23, top - radius * 0.23, radius * 0.6, radius * 0.31);
-    }
-  }
-}
-// The tagged footprint is a canopy over a public stop. The sides stay open to the street.
 function drawBusStopRoof(m) {
   const ctx = viewport.city,
     ring = m.rings[0],
@@ -228,10 +142,15 @@ function metroBuilding(m) {
     house = m.use === 1 || m.use === 6;
   const variant = (h > 6.4 ? 8 : 0) + (seed % 8);
   const material = m.heritage || m.use === 2 ? seed % 2 : m.use === 4 && h < 12 ? 3 : 2;
-  const facade = metPictures["facade" + material];
-  let pattern = facadeMatrices[material];
-  if (!pattern && decodedPictures.has(facade))
-    pattern = facadeMatrices[material] = viewport.city.createPattern(facade, "repeat");
+  // A face in the geometry margin can be completely outside the viewport.
+  // Decide before touching any of the lazy facade or roof texture getters.
+  if (
+    tops.every((p) => p[0] < -1) ||
+    tops.every((p) => p[0] > viewport.width + 1) ||
+    tops.every((p) => p[1] + drop < -1) ||
+    tops.every((p) => p[1] > viewport.height + 1)
+  )
+    return;
   for (let n = 0; n < rings.length; n++) {
     const ring = rings[n],
       top = area[n],
@@ -242,7 +161,15 @@ function metroBuilding(m) {
         b = top[j],
         dx = b[0] - a[0],
         dy = b[1] - a[1];
-      if (dx > 0 !== (sign !== n > 0) || Math.abs(dx) < 0.36) continue;
+      if (
+        dx > 0 !== (sign !== n > 0) ||
+        Math.abs(dx) < 0.36 ||
+        Math.max(a[0], b[0]) < 0 ||
+        Math.min(a[0], b[0]) > viewport.width ||
+        Math.max(a[1], b[1]) + drop < 0 ||
+        Math.min(a[1], b[1]) > viewport.height
+      )
+        continue;
       const lit = dy / dx > 0,
         front = n === 0 && (i === m.front || i === m.second);
       const paint = house && front ? houseWalls[variant] : m.use === 3 ? "#b8b8a8" : sideWalls[seed % 8];
@@ -272,23 +199,49 @@ function metroBuilding(m) {
         if (!districtFront) {
           if (house && front) drawHouseFront(m, variant, meters);
           else if (m.use === 3) drawWarehouseWall(m, front, meters);
-          else if (!house && m.use !== 5 && pattern) {
-            const repeats = Math.max(1, Math.round(meters / 18)),
-              uw = meters < 18 ? 19 : meters / repeats;
-            pattern.setTransform(
-              new DOMMatrix([
-                uw / facade.width,
-                0,
-                0,
-                h / (facade.height * Math.max(1, Math.round(h / 13))),
-                (seed % 6) * -3.5,
-                0,
-              ]),
-            );
-            viewport.city.fillStyle = pattern;
-            viewport.city.fillRect(0, 0, meters, h);
+          else if (!house && m.use !== 5) {
+            const facade = metPictures["facade" + material];
+            let pattern = facadeMatrices[material];
+            if (!pattern && decodedPictures.has(facade))
+              pattern = facadeMatrices[material] = viewport.city.createPattern(facade, "repeat");
+            if (pattern) {
+              const repeats = Math.max(1, Math.round(meters / 18)),
+                uw = meters < 18 ? 19 : meters / repeats;
+              pattern.setTransform(
+                new DOMMatrix([
+                  uw / facade.width,
+                  0,
+                  0,
+                  h / (facade.height * Math.max(1, Math.round(h / 13))),
+                  (seed % 6) * -3.5,
+                  0,
+                ]),
+              );
+              viewport.city.fillStyle = pattern;
+              viewport.city.fillRect(0, 0, meters, h);
+            }
           } else if (z > 1.6) drawSideWall(m, meters);
         }
+      }
+      // Emissive panes use the same perspective and occlusion as their wall.
+      if (world.night > 0.18 && z > 1.2 && meters > 4 && h > 4 && (front || h > 19) && m.use !== 3) {
+        const floors = Math.max(1, Math.round(h / 3.5)),
+          bays = Math.min(36, Math.floor(meters / 3.7));
+        viewport.city.save();
+        viewport.city.globalAlpha = world.night * 0.88;
+        for (let row = 0; row < floors; row++)
+          for (let col = 0; col < bays; col++) {
+            const k = (seed + 13 * row + col * 7 + ((row * col) % 9)) % 17;
+            if (k > (world.minutes < 300 ? 1 : 4)) continue;
+            viewport.city.fillStyle = k % 3 ? "#ffda8b" : "#ffedbd";
+            viewport.city.fillRect(
+              (meters * (col + 0.5)) / bays - 0.62,
+              (h * (row + 0.5)) / floors - 0.71,
+              1.22,
+              1.35,
+            );
+          }
+        viewport.city.restore();
       }
       viewport.city.fillStyle = lit ? "#ffe5af15" : "#17344438";
       viewport.city.fillRect(0, 0, meters, h);
@@ -306,22 +259,7 @@ function metroBuilding(m) {
   if (!cell.ortho && z > 1.1) {
     const pattern = roofPattern(viewport.city, metPictures["muestras-cubiertas"], m);
     if (pattern) {
-      if (!m.roofAxis) {
-        const ring = rings[0];
-        let longest = 0;
-        for (let i = 0; i < ring.length; i++) {
-          const p = ring[i],
-            q = ring[(i + 1) % ring.length];
-          const dx = q[0] - p[0],
-            dy = q[1] - p[1],
-            length = Math.hypot(dx, dy);
-          if (length > longest) {
-            longest = length;
-            m.roofAxis = [dx / length, dy / length];
-          }
-        }
-      }
-      const [dx, dy] = m.roofAxis || [1, 0],
+      const [dx, dy] = (m.roofAxis ??= roofAxis(rings[0])),
         ax = (dx * cosine + dy * sine) * z * 0.8,
         ay = (dx * sine - dy * cosine) * z * 0.8;
       pattern.setTransform(new DOMMatrix([ax, ay * tilt, ay, -ax * tilt, tops[0][0], tops[0][1]]));
@@ -339,6 +277,7 @@ function metroBuilding(m) {
   for (let i = left; i <= right; i++)
     for (let j = bottom; j <= top; j++) {
       const owner = i === cell.i && j === cell.j ? cell : metroCells.get(i + "_" + j);
+      if (owner && !owner.photo) requestPhoto(owner);
       if (!owner?.photo?.complete || !owner.photo.naturalWidth) continue;
       const [x, y] = cameraPoint([i * 512, (j + 1) * 512], h),
         a = (512 * z) / owner.photo.width;
@@ -381,7 +320,7 @@ function metroBuilding(m) {
       const exposed = dx > 0 === m.winding[0];
       if (exposed) segment(viewport.city, a, b, "#fff0cdc2", Math.max(0.48, 0.36 * z));
     }
-    if (z > 1.65 && house && seed % 3 === 0 && m.h > 3.2) drawRoofFixture(m, z);
+    if (!viewport.baking) addRoofRelief(viewport.city, m, cameraPoint, z, area);
   }
 }
 function metroTree(o) {

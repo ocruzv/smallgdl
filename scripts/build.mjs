@@ -151,7 +151,9 @@ export async function buildAtlas({
     grid.mask = mask.toString("base64");
     await splitTerrain(grid, samples, (data) => emit("relieve-", ".bin", data));
   }
-  art.metro.depth = await splitDepth(await readFile(depthSource), (data) => emit("profundidad-", ".bin", data));
+  art.metro.depth = await splitDepth(await readFile(depthSource), (data) =>
+    emit("profundidad-", ".bin", data),
+  );
   scene.streetIndex = await emit("calles-", ".bin", pack(scene.streets));
   delete scene.streets;
   const regionalDir = join(root, "data/metropolis");
@@ -187,7 +189,11 @@ export async function buildAtlas({
     ".webp",
     await readFile(join(regionalDir, "cubiertas.webp")),
   );
-  art.metro.art["entorno-mini"] = await emit("", ".webp", await readFile(join(regionalDir, "valle-mini.webp")));
+  art.metro.art["entorno-mini"] = await emit(
+    "",
+    ".webp",
+    await readFile(join(regionalDir, "valle-mini.webp")),
+  );
   const miniDir = join(regionalDir, "miniaturas");
   for (const [name, file] of Object.entries(JSON.parse(await readFile(join(miniDir, "indice.json")))))
     if (!art.metro.art[name])
@@ -199,10 +205,82 @@ export async function buildAtlas({
   art.metro.valleyTiles = soil;
   const outskirts = await applyMetropolitanAssets(art.metro, regionalDir, target, emit);
   await splitSpatialGroups(scene, art.metro, (cells) => emit("barrio-", ".bin", pack(cells)), outskirts);
+  // Superseded by the integrated Mi Tren / Mi Macro tracks and stations.
+  delete scene.routes;
+  delete scene.stops;
+  delete scene.tunnel;
+  // Keep names, perimeters and occluding buildings available immediately.
+  // Paths, courts and landscaping are only needed for visible parks and squares.
+  const gardens = new Map();
+  for (const site of scene.civic.sites) {
+    const detail = site.d.filter((d) => d.k !== "hall");
+    if (!detail.length) continue;
+    const key = site.p.map((x) => Math.floor(x / 4096)).join("_");
+    if (!gardens.has(key)) gardens.set(key, []);
+    gardens.get(key).push([site.id, detail]);
+    site.d = site.d.filter((d) => d.k === "hall");
+    site.detail = key;
+  }
+  scene.civic.details = Object.fromEntries(
+    await Promise.all(
+      [...gardens].map(async ([key, rows]) => [key, await emit("jardines-", ".bin", pack(rows))]),
+    ),
+  );
+  // Keep every experimental resource out of the initial scene and the real city renderer.
+  const directory = join(root, "tools/centro");
+  const centre = readAtlasJSON(await readFile(join(directory, "geometria.json.gz")));
+  const extra = readAtlasJSON(await readFile(join(directory, "complemento.json.gz")));
+  const { buildings, streets, areas, trees, plates, bounds, life } = centre;
+  const branch = await build({
+    entryPoints: [join(root, "src/universes/main.js")],
+    bundle: true,
+    format: "esm",
+    target: "es2022",
+    minify: true,
+    write: false,
+    loader: { ".css": "text" },
+  });
+  const sprites = [
+    ...Object.keys(plates),
+    "laurel",
+    "jacaranda",
+    "citrus",
+    "palm",
+    "kiosk",
+    "facade0",
+    "facade1",
+    "facade2",
+    "facade3",
+  ];
+  art.universes = {
+    entry: await emit("universos-", ".js", branch.outputFiles[0].contents),
+    map: await emit(
+      "manzanas-",
+      ".bin",
+      pack({
+        buildings: buildings.concat(extra),
+        streets,
+        areas: [...areas, ["paving", life.paving]],
+        trees,
+        plates,
+        bounds,
+        kiosk: life.props.kiosk.point,
+      }),
+    ),
+    sprites: Object.fromEntries(
+      await Promise.all(
+        sprites.map(async (name) => [
+          name,
+          await emit("", ".webp", await readFile(join(directory, "materiales", name + ".webp"))),
+        ]),
+      ),
+    ),
+  };
   const config = {
     arrivalCentre: plane(scene.landmarks.cathedral),
     poster:
-      "data:image/webp;base64," + (await readFile(join(regionalDir, "primer-vistazo.webp"))).toString("base64"),
+      "data:image/webp;base64," +
+      (await readFile(join(regionalDir, "primer-vistazo.webp"))).toString("base64"),
     scene: await emit("scene-data-", ".bin", pack(scene)),
     art: await emit("art-inputs-", ".bin", pack(art)),
     liveFlights,

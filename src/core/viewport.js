@@ -4,6 +4,8 @@ const viewport = {
   cityCanvas: undefined,
   city: undefined,
   baking: false,
+  illustrated: true,
+  plate: null,
   width: undefined,
   height: undefined,
   dpr: undefined,

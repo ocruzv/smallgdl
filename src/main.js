@@ -1,3 +1,4 @@
+import { initUniverses } from "./ui/universes.js";
 import { initDistricts } from "./places/districts.js";
 import { initViewport } from "./core/viewport.js";
 import { initCatalogState } from "./places/catalog.js";
@@ -48,4 +49,5 @@ export function startAtlas(scene, illustration, liveFlights, arrivalImage) {
   initTrafficPanelState();
   initExplorerState();
   initArrivalState();
+  initUniverses(scene, illustration);
 }

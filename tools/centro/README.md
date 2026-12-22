@@ -4,12 +4,20 @@ La lámina cubre la Cruz de Plazas, el Teatro Degollado, los pasajes de Plaza Ta
 
 La lámina histórica toma el suelo y las azoteas de las mismas celdas de ortofoto que dibuja el visor alrededor del Centro. La panorámica metropolitana incorpora la lámina ya corregida antes de reducir su resolución. Así se conserva el color en los límites del primer cuadro y entre niveles de zoom.
 
+## Completar las huellas
+
+La lámina y la máscara de profundidad leen la base y `complemento.json.gz` en el mismo orden. Para actualizar el complemento tras editar la base, descarga el [Catastro de Guadalajara de 2017 del IIEG](https://iieg.gob.mx/ns/wp-content/uploads/2019/11/Guadalajara_2017_Catastro.zip). Con Python 3.12, Shapely 2, pyproj y pyshp 3, ejecuta `python3 tools/centro/completar.py Guadalajara_2017_Catastro.zip`. El ZIP solo se usa en este paso. Para proteger los parques, plazas y accesos del visor, el script lee la escena importada en `.atlas`. Si la tienes en otro directorio, pásalo como segundo argumento.
+
+El taller conserva las huellas originales y reserva sus patios. Descuenta las áreas públicas y otros obstáculos de cada candidata. Descarta los recortes estrechos o con menos del 55 % de superficie libre y resuelve solapes entre candidatas. Para estimar la altura, asigna 3.25 m por nivel, hasta 12 niveles, y suma 85 cm de pretil. La tabla DBF publicada termina antes que la geometría. Se usa una planta cuando falta el nivel.
+
+El pintor compartido en `src/render/roofs.js` alinea materiales y accesorios con la arista mayor. Usa distancias a los bordes exteriores e interiores para colocar el equipo. Las posiciones se calculan en metros locales para conservarlas entre escalas y mosaicos.
+
 ## Editar una cuadra
 
 1. Localiza la huella en `geometria.json.gz`. Contiene anillos exteriores y patios, alturas, calles, áreas peatonales, fuentes y árboles en la misma cuadrícula. Los registros de `buildings` guardan anillos exteriores, patios, altura, semilla y monumento. San Juan de Dios lleva una sexta columna para distinguir la infraestructura de transporte.
 2. En `primer-cuadro.js`, ajusta el tramo y la orientación de la fachada. Cada hoja de materiales tiene seis alzados en dos columnas y tres filas. El pintor adapta los vanos a la longitud del frente y calcula la orientación hacia las calles y plazas.
 3. Con el paquete cartográfico importado, Chrome de escritorio y las dependencias de npm instaladas, ejecuta `npm run centro:hornear`. Si editaste la silueta de un edificio, regenera también la máscara de profundidad con `python3 tools/centro/profundidad.py` en un entorno con Pillow y NumPy.
-4. Compila con `npm run build`. Compara el mapa a zoom medio y cercano con **Capas → Nombres del mapa** apagado. La vista de conjunto y cada mosaico de detalle comparten el encuadre y la luz. El margen de cuatro píxeles alrededor de cada mosaico evita cortes al mover la cámara.
+4. Regenera las variantes y los fragmentos según **Carga del primer cuadro**. Compila con `npm run build`. Compara el mapa a zoom medio y cercano con **Capas → Nombres del mapa** apagado. La vista de conjunto y cada mosaico de detalle comparten el encuadre y la luz. El margen de cuatro píxeles alrededor de cada mosaico evita cortes al mover la cámara.
 
 El visor carga los WebP terminados. La geometría de preparación y las hojas de materiales sólo se usan en el taller. En el tramo que pasa bajo la fuente de Quetzalcóatl se omite el polígono de transporte subterráneo al dibujar tanto el color como la profundidad. Los dos andenes exteriores y los accesos se representan en superficie.
 

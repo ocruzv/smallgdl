@@ -15,6 +15,7 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const target = join(zonesDir, "centro-historico", "mosaicos");
 const pack = JSON.parse(gunzipSync(await readFile(join(assetsDir, lock.art))));
 const geometry = JSON.parse(gunzipSync(await readFile(join(dir, "geometria.json.gz"))));
+geometry.buildings.push(...JSON.parse(gunzipSync(await readFile(join(dir, "complemento.json.gz")))));
 const { fronts } = JSON.parse(await readFile(join(zonesDir, "centro-historico", "vida-barrios.json"), "utf8"));
 const dataURI = (b) => "data:image/webp;base64," + b.toString("base64");
 const images = { fachadas: dataURI(await readFile(join(dir, "fachadas.webp"))) };

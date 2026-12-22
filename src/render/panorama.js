@@ -109,9 +109,25 @@ function hitShrine(mx, my) {
     py = Math.floor(((my - y + h) * 96) / h);
   return shrineHitMask[(py * 120 + px) * 4 + 3] > 100;
 }
+// The seven illustrated neighbourhoods have feathered margins. Only their
+// central 84% covers the map. Keep the street layer available at the edges.
+export function coveringPlate() {
+  if (!viewport.illustrated || viewport.baking) return null;
+  const { x, y, z } = viewport.camera;
+  for (const [key, hood] of Object.entries(scene.neighborhoods)) {
+    const [l, t, w, h] = hood.rect;
+    if (
+      Math.abs(x - l - w / 2) + viewport.width / (2 * z) <= w * 0.42 &&
+      Math.abs(y - t - h / 2) + viewport.height / (2 * z) <= h * 0.42
+    )
+      return key;
+  }
+  return null;
+}
 function atlasForeground() {
   const z = viewport.camera.z;
   for (const [key, s] of Object.entries(scene.neighborhoods)) {
+    if (!viewport.illustrated || viewport.fastTransit) break;
     const [x, y, w, h] = s.rect;
     if (
       x + w < viewport.camera.x - viewport.width / (2 * z) ||

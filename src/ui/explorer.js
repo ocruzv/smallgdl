@@ -1,6 +1,9 @@
 import { readManifest } from "../data/resources.js";
 import { trafficPanel } from "./traffic-panel.js";
 import {
+  stopCamera,
+  trackedCarriage,
+  resumeCarriage,
   focusPlace,
   glide,
   limitPan,
@@ -25,7 +28,7 @@ import {
 } from "../mobility/transit.js";
 import { icon } from "./map-labels.js";
 import { pathLife, pedestrianState } from "../mobility/pedestrians.js";
-import { seeExchange } from "../mobility/platforms.js";
+import { seeExchange, platformState, exchangeKey } from "../mobility/platforms.js";
 import { districtAt, drawDistrict } from "../places/districts.js";
 import {
   airArchive,
@@ -58,11 +61,14 @@ import {
   visitCivicSite,
   visitStationModel,
 } from "../places/civic.js";
-import { elapsed } from "../mobility/animation.js";
+import { aliases, fold as folded, secrets, stories } from "../experiences/catalog.js";
+import { readNumber, world } from "../experiences/calendar.js";
+import { initStories, playStory, shareStory, restoreStory } from "./stories.js";
+import { elapsed, clockState, seek, syncPlay } from "../mobility/animation.js";
 import { refreshWeather, weatherLabel, weatherState, weatherTimer } from "../sky/weather.js";
 
 let openPane = null;
-let tourHandle = 0;
+let tourDue = 0;
 let tourStep = 0;
 let panes;
 let paneButtons;
@@ -96,11 +102,6 @@ function togglePanel(id) {
   }
   queueRedraw();
 }
-const folded = (s) =>
-  s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
 let destinations;
 let streetStatus = "idle";
 async function loadStreetSearch() {
@@ -141,27 +142,37 @@ function chooseDestination(item) {
     preventScroll: true,
   });
 }
-function exactMapPlace(item, q) {
+function rank(d, q) {
+  const exact = d.names.includes(q);
   return (
-    !!item.mapped && (folded(item.name) === q || (item.alias || "").split(" | ").some((a) => folded(a) === q))
+    Number(exact) * 8 +
+    Number(exact && d.mapped) * 4 +
+    Number(d.names[0].startsWith(q)) * 2 +
+    Number(!!d.featured)
   );
 }
 function renderSearch() {
-  const q = folded(searchBox.value.trim()),
-    matches = q
-      ? destinations
-          .filter((d) =>
-            q.split(/\s+/).every((word) => folded(d.name + " " + d.sub + " " + (d.alias || "")).includes(word)),
-          )
-          .sort(
-            (a, b) =>
-              Number(folded(b.name) === q || (b.alias || "").split(" | ").some((n) => folded(n) === q)) -
-                Number(folded(a.name) === q || (a.alias || "").split(" | ").some((n) => folded(n) === q)) ||
-              Number(exactMapPlace(b, q)) - Number(exactMapPlace(a, q)) ||
-              Number(folded(b.name).startsWith(q)) - Number(folded(a.name).startsWith(q)) ||
-              Number(!!b.featured) - Number(!!a.featured),
-          )
-      : destinations;
+  const q = folded(searchBox.value),
+    words = q.split(" ");
+  const matches = q
+    ? destinations
+        .filter((d) => {
+          if (!d.names) {
+            d.names = [d.name, ...(d.alias || "").split(" | ")].map(folded);
+            d.index = d.names.join(" ") + " " + folded(d.sub || "");
+          }
+          return words.every((word) => d.index.includes(word));
+        })
+        .sort((a, b) => rank(b, q) - rank(a, q))
+    : destinations;
+  if (Object.hasOwn(secrets, q)) {
+    const id = secrets[q];
+    matches.unshift({
+      name: stories[id][1],
+      sub: "Guiño · " + stories[id][2],
+      go: () => playStory(id, q === "sin chile" ? { option: 3 } : {}),
+    });
+  }
   searchResults.replaceChildren();
   for (const item of matches.slice(0, q ? 14 : 5)) {
     const row = document.createElement("li"),
@@ -228,13 +239,12 @@ const tourPlaces = [
   "cabanas",
 ];
 function stopTour() {
-  clearTimeout(tourHandle);
-  tourHandle = 0;
+  tourDue = 0;
   const controls = document.querySelector("#tour-controls");
   controls.hidden = true;
 }
 function advanceTour() {
-  clearTimeout(tourHandle);
+  tourDue = 0;
   const key = tourPlaces[tourStep % tourPlaces.length];
   if (key === "plaza") visitPlaza();
   else if (key === "anden") seeExchange();
@@ -242,13 +252,16 @@ function advanceTour() {
   else focusPlace(key);
   document.querySelector("#tour-controls").hidden = false;
   document.querySelector("#tour-count").textContent = tourStep + 1 + " / " + tourPlaces.length;
-  tourHandle = setTimeout(() => {
+  tourDue = elapsed + 16;
+}
+export function tickTour() {
+  if (tourDue && elapsed >= tourDue) {
     if (tourStep === tourPlaces.length - 1) stopTour();
     else {
       tourStep++;
       advanceTour();
     }
-  }, 16000);
+  }
 }
 let locator;
 let locatorCanvas;
@@ -335,7 +348,26 @@ let airModeSelect;
 function restoreView() {
   const m = new URLSearchParams(location.hash.slice(1)),
     s = m.get("vista");
+  stopTour();
+  stopCamera();
+  closePanel();
+  updateSelection(null);
+  enterCity();
+  tip.hidden = true;
+  const seconds = readNumber(m, "instante", 0, 1e8);
+  if (seconds !== null) {
+    seek(seconds);
+    if (clockState.multiplier !== (m.get("velocidad") === "2" ? 2 : 1))
+      document.getElementById("speed").click();
+  }
+  if (m.get("pausa") === "1") {
+    clockState.playing = false;
+    syncPlay();
+  }
+  const story = restoreStory(m);
+  queueRedraw();
   if (!s) {
+    if (story) return;
     const station = m.get("estacion"),
       group = m.get("linea"),
       site = m.get("lugar"),
@@ -351,7 +383,7 @@ function restoreView() {
     else if (sitesById.has(site)) visitCivicSite(sitesById.get(site));
     else if (Object.hasOwn(places, site)) focusPlace(site);
     else if (Object.hasOwn(scene.neighborhoods, hood)) focusPlace(hood);
-    else if (sceneKey === "anden") seeExchange();
+    else if (sceneKey === "anden") seeExchange(m.get("anden"));
     else if (sceneKey === "cielo") viewSky();
     return;
   }
@@ -359,6 +391,10 @@ function restoreView() {
   if (parts.length !== 3 || !parts.every(Number.isFinite)) return;
   const [x, y, z] = parts;
   if (Math.abs(x) > 125000 || Math.abs(y) > 85000 || z < 0.012 || z > zoomMax) return;
+  if (m.has("anden") && !story) seeExchange(m.get("anden"));
+  else if (m.has("calandria") && !story) resumeCarriage(m.get("calandria"));
+  else if (!story && Object.hasOwn(places, m.get("lugar"))) focusPlace(m.get("lugar"));
+  stopCamera();
   const sky = m.get("aire");
   if (sky === "archivo" || sky === "vivo") {
     flightState.airMode = sky === "vivo" && localRelay ? "live" : "archive";
@@ -374,6 +410,8 @@ function restoreView() {
       }
     }
     flightState.skyMode = true;
+    flightState.planesOn = true;
+    document.getElementById("plane-layer").setAttribute("aria-pressed", "true");
   }
   transitState.networkWide = flightState.skyMode || m.get("red") === "1";
   viewport.zoomMin = flightState.skyMode
@@ -392,6 +430,7 @@ function restoreView() {
 }
 
 export function initExplorerState() {
+  initStories();
   panes = Array.from(document.querySelectorAll(".atlas-pane"));
   paneButtons = Array.from(document.querySelectorAll("[data-panel],#credit-toggle"));
   searchBox = document.querySelector("#find-place");
@@ -400,9 +439,10 @@ export function initExplorerState() {
     btn.addEventListener("click", () => togglePanel(btn.dataset.panel || "creditos"));
   document.querySelector("#credits-close").onclick = () => closePanel(true);
   document.addEventListener("pointerdown", (e) => {
-    if (openPane && !e.target.closest(".atlas-pane,.atlas-bar,#credit-toggle")) closePanel();
+    if (openPane && !e.target.closest(".atlas-pane,.atlas-bar,#credit-toggle,#play-stories")) closePanel();
   });
   document.addEventListener("keydown", (e) => {
+    if (document.getElementById("universes")?.open) return;
     if (e.key === "Escape" && openPane) {
       e.preventDefault();
       closePanel(true);
@@ -423,7 +463,7 @@ export function initExplorerState() {
   destinations = Object.entries(places).map(([key, p]) => ({
     name: p.name,
     sub: p.kind ? p.kind + " · " + p.zone : p.neighborhood ? "Barrio" : p.zone || "Centro",
-    alias: p.alias,
+    alias: [p.alias, p.short, aliases[key]].filter(Boolean).join(" | "),
     mapped: !!(p.contributed || p.mappedVenue || p.terrainRadius),
     go: () => focusPlace(key),
   }));
@@ -654,7 +694,7 @@ export function initExplorerState() {
   airModeSelect = document.querySelector("#air-mode");
   if (!localRelay) airModeSelect.querySelector("[value=live]").disabled = true;
   selectArchive(0);
-  document.querySelector("#boarding-view").onclick = seeExchange;
+  document.querySelector("#boarding-view").onclick = () => seeExchange();
   document.querySelector("#sky-view").onclick = viewSky;
   document.querySelector("#air-follow").onclick = followNearby;
   mapInput.addEventListener("pointerdown", () => (flightState.trackedFlight = null));
@@ -694,6 +734,11 @@ export function initExplorerState() {
       });
   destinations.push(
     {
+      name: "Seguir una calandria",
+      sub: "Centro Histórico",
+      go: () => document.getElementById("carriage-view").click(),
+    },
+    {
       name: "Subida y bajada de pasajeros",
       sub: "Mi Macro · Andén",
       go: seeExchange,
@@ -705,6 +750,7 @@ export function initExplorerState() {
     },
   );
   document.querySelector("#share-view").onclick = async () => {
+    document.getElementById("share-fallback").hidden = true;
     const m = new URLSearchParams();
     m.set(
       "vista",
@@ -718,12 +764,27 @@ export function initExplorerState() {
         m.set("t", Math.round(archiveTime()));
       }
     } else if (transitState.networkWide) m.set("red", "1");
+    shareStory(m);
+    const run = platformState.boardingRun;
+    if (run) m.set("anden", exchangeKey(run.t, run.slot, run.i));
+    if (viewport.selected && !world.event) m.set("lugar", viewport.selected);
+    if (trackedCarriage && !trackedCarriage.pending)
+      m.set("calandria", [trackedCarriage.i, trackedCarriage.j].join(","));
+    if (viewport.moving && (world.event || viewport.selected || run)) {
+      m.delete("vista");
+      if (run) m.set("escena", "anden");
+    }
     const url = new URL(location.href);
     url.hash = m;
     history.replaceState(null, "", url);
     try {
       await navigator.clipboard.writeText(url.href);
       closePanel();
+      const stamp = document.getElementById("stamp");
+      if (world.event && stamp) {
+        stamp.textContent = "Enlace copiado";
+        return;
+      }
       showTip(
         "Vista copiada",
         location.protocol === "file:"
@@ -732,13 +793,16 @@ export function initExplorerState() {
       );
     } catch {
       const f = document.querySelector("#share-fallback");
+      if (openPane !== "lugares") togglePanel("lugares");
       f.hidden = false;
       f.value = url.href;
       f.focus();
       f.select();
     }
   };
-  window.addEventListener("hashchange", restoreView);
+  window.addEventListener("hashchange", () => {
+    if (!new URLSearchParams(location.hash.slice(1)).has("universo")) restoreView();
+  });
   updateSkyUI();
   if (flightState.airMode === "live") pollAir();
   document.querySelector("#weather-layer").setAttribute("aria-pressed", String(weatherState.weatherOn));

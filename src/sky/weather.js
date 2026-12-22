@@ -1,3 +1,5 @@
+import { world, updateTime, isEvent } from "../experiences/calendar.js";
+import { lightCity } from "../experiences/centro.js";
 import { flightState } from "./flights.js";
 import { queueRedraw } from "../core/navigation.js";
 import { busLayer, clamp, plane, viewport } from "../core/viewport.js";
@@ -114,32 +116,58 @@ async function refreshWeather() {
 }
 let sunMinute = -1;
 let sunElevation = 0;
-function drawWeather() {
-  if (!weatherState.weatherOn || !skyWeather || (flightState.airMode === "archive" && flightState.skyMode))
-    return;
-  const now = Date.now();
-  if (Math.abs(now / 1000 - skyWeather.time) > 3600) return;
-  const minute = Math.floor(now / 60000);
+export function updateWeather() {
+  const changed = updateTime();
+  if (changed) queueRedraw();
+  const now = Date.now(),
+    w = skyWeather;
+  const live =
+    world.event?.id !== "tormenta" &&
+    weatherState.weatherOn &&
+    w &&
+    Math.abs(now / 1000 - w.time) < 3600 &&
+    !(flightState.airMode === "archive" && flightState.skyMode);
+  const minute = Math.floor(world.now / 60000);
   if (minute !== sunMinute) {
-    sunElevation = localSun(now);
+    sunElevation = localSun(world.now);
     sunMinute = minute;
   }
+  const e = world.event,
+    age = e ? elapsed - e.start : 0;
+  const dim = e?.id === "campanas" && e.count >= 2 ? clamp(age, 0, 1) * clamp(12 - age, 0, 1) : 0;
+  const night = ["madrugada", "puente", "partido", "antenas", "navidad", "ovni"].includes(e?.id);
+  world.night = Math.max(dim, night ? 1 : clamp((4 - sunElevation) / 13, 0, 1));
+  world.dusk = clamp(1 - Math.abs(sunElevation - 3) / 11, 0, 1) * (1 - world.night);
+  world.rain =
+    world.mode === "rain" || isEvent("tormenta") || (world.mode === "auto" && live && w.precipitation > 0.02);
+  world.weather = world.mode === "auto" && live ? w : null;
+}
+function drawWeather() {
   const ctx = busLayer,
-    w = skyWeather,
-    night = clamp((4 - sunElevation) / 13, 0, 1),
-    dusk = clamp(1 - Math.abs(sunElevation - 3) / 11, 0, 1);
+    night = world.night,
+    dusk = world.dusk;
+  const w = world.weather || {
+    cloud_cover: world.rain ? 100 : 0,
+    wind_direction_10m: 75,
+    wind_speed_10m: 19,
+    precipitation: 4,
+  };
+  if (!night && !dusk && !w.cloud_cover && !world.rain) return;
   ctx.save();
-  ctx.fillStyle = "rgba(72,92,109," + (0.095 * w.cloud_cover) / 100 + ")";
-  ctx.fillRect(0, 0, viewport.width, viewport.height);
+  if (w.cloud_cover > 0) {
+    ctx.fillStyle = "rgba(72,92,109," + (0.095 * w.cloud_cover) / 100 + ")";
+    ctx.fillRect(0, 0, viewport.width, viewport.height);
+  }
   if (dusk) {
     ctx.fillStyle = "rgba(210,142,89," + dusk * 0.15 + ")";
     ctx.fillRect(0, 0, viewport.width, viewport.height);
   }
   if (night) {
-    ctx.fillStyle = "rgba(24,36,73," + night * 0.46 + ")";
+    ctx.fillStyle = "rgba(24,36,73," + night * 0.6 + ")";
     ctx.fillRect(0, 0, viewport.width, viewport.height);
   }
-  if (w.precipitation > 0.02 && viewport.camera.z > 0.12) {
+  lightCity();
+  if (world.rain && viewport.camera.z > 0.12) {
     const count = Math.min(
       110,
       Math.round(

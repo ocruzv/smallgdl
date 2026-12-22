@@ -1,0 +1,395 @@
+#universes {
+  --gap: clamp(10px, 1.7vw, 23px);
+  --leaf: #294e41;
+  --rust: #a33d27;
+  --sep: #d3c8b2;
+  --u-top: calc(var(--gap) + 67px);
+  --u-base: calc(var(--gap) + 63px);
+  user-select: none;
+}
+#universes [hidden] {
+  display: none !important;
+}
+#universes :focus-visible {
+  outline: 3px solid #c37428;
+  outline-offset: -3px;
+}
+#universes .u-view {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  overflow: hidden;
+}
+.u-view:active {
+  cursor: grabbing;
+}
+.u-view canvas {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.u-city {
+  will-change: transform;
+}
+#universes .u-paper,
+.u-msg {
+  position: absolute;
+  border-radius: 9px;
+  background: #fcf8ed;
+  color: var(--ink);
+  box-shadow:
+    0 3px 12px #36261430,
+    0 0 0 1px #53351b20;
+}
+#universes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  cursor: pointer;
+  padding: 0 13px;
+  min-height: 40px;
+  color: var(--leaf);
+  background: none;
+  font: 650 13px var(--sans);
+  white-space: nowrap;
+  border-radius: 6px;
+}
+#universes button:hover:not([data-do="grow"]),
+#universes [aria-expanded="true"] {
+  background: #efe8d8;
+}
+#universes button[aria-pressed="true"],
+#universes [data-do="grow"] {
+  background: var(--leaf);
+  color: #fff9eb;
+}
+#universes button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+#universes .u-top,
+#universes .u-bottom {
+  position: absolute;
+  left: var(--gap);
+  right: var(--gap);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 9px;
+  pointer-events: none;
+}
+#universes .u-top {
+  top: var(--gap);
+}
+#universes .u-bottom {
+  bottom: var(--gap);
+  justify-content: flex-start;
+  align-items: end;
+}
+#universes :is(.u-top, .u-bottom) .u-paper {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  align-items: center;
+  pointer-events: auto;
+}
+#universes [data-do="worlds"] {
+  padding: 2px 12px 2px 16px;
+  gap: 19px;
+  height: 50px;
+  text-align: left;
+  border-left: 1px solid var(--sep);
+  border-radius: 0 7px 7px 0;
+}
+#universes [data-do="worlds"] small {
+  display: block;
+  color: var(--rust);
+  text-transform: uppercase;
+  letter-spacing: 1.55px;
+  font: 700 9px var(--sans);
+}
+#universes strong,
+#universes h2 {
+  font: 650 22px/1.16 var(--display);
+  letter-spacing: -0.4px;
+  color: #37291e;
+}
+#universes .u-actions button + button,
+#universes nav button + button {
+  border-left: 1px solid var(--sep);
+  border-radius: 0;
+}
+#universes .u-zoom {
+  right: var(--gap);
+  bottom: var(--gap);
+  padding: 3px;
+}
+#universes .u-zoom button {
+  font-size: 23px;
+  width: 39px;
+}
+#universes input[type="range"] {
+  accent-color: var(--leaf);
+  cursor: pointer;
+  margin: 0 9px;
+  width: clamp(85px, 13vw, 200px);
+}
+#universes .u-controls label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-left: 10px;
+  font: 600 12px var(--sans);
+  color: #665b50;
+}
+#universes [type="number"] {
+  font: 700 14px var(--sans);
+  color: var(--rust);
+  padding: 5px 2px;
+  border: none;
+  border-bottom: 1px solid var(--sep);
+  width: 58px;
+  background: none;
+  text-align: center;
+  appearance: textfield;
+}
+#universes input::-webkit-inner-spin-button {
+  appearance: none;
+}
+#universes [data-do="dice"] {
+  padding: 0 10px;
+  margin-right: 5px;
+}
+#universes output {
+  font: 650 13px var(--sans);
+  color: var(--leaf);
+  width: 44px;
+}
+#universes .u-panel {
+  left: var(--gap);
+  bottom: var(--u-base);
+  width: min(330px, 100% - var(--gap) * 2);
+  padding: 13px;
+  max-height: calc(100% - var(--u-top) - var(--u-base));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#universes :is(#u-places, #u-clock, #u-worlds) {
+  bottom: auto;
+  top: var(--u-top);
+}
+#universes :is(#u-places, #u-clock) {
+  left: auto;
+  right: var(--gap);
+}
+#universes #u-worlds {
+  width: min(525px, 100% - var(--gap) * 2);
+}
+#universes header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px 6px;
+}
+#universes h2 {
+  margin: 0;
+  font-size: 25px;
+}
+#universes [data-do="hide"],
+#universes [data-do="stop"],
+#universes [data-do="cancel"] {
+  font-size: 21px;
+  padding: 0 11px;
+}
+#universes .u-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+#universes .u-panel :is(.u-grid, section) > button,
+#universes .u-panel > button {
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+  gap: 4px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d6cbb780;
+  margin-bottom: 3px;
+}
+#universes .u-panel small,
+#universes p {
+  font: 500 12.5px/1.42 var(--sans);
+  color: #72634f;
+}
+#universes .u-panel button[aria-pressed="true"] small {
+  color: #ede2c9;
+}
+#universes .u-panel b {
+  font-size: 14px;
+}
+#universes p {
+  margin: 8px 5px;
+}
+#universes .u-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0;
+}
+#universes #u-min {
+  width: 95%;
+  margin: 12px 3%;
+}
+#universes .u-msg,
+#universes .u-follow,
+#universes .u-tool,
+#universes .u-link {
+  display: flex;
+  align-items: center;
+  padding-left: 15px;
+  left: 50%;
+  bottom: var(--u-base);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 130px);
+  font: 600 13px var(--sans);
+}
+#universes .u-msg {
+  color: #fff6df;
+  background: #203e34ed;
+  pointer-events: none;
+  text-align: center;
+  max-width: min(480px, 100% - 30px);
+  padding: 11px 16px;
+  bottom: calc(var(--u-base) + 53px);
+}
+#universes .u-link {
+  width: 480px;
+  padding: 11px;
+  border: none;
+}
+@media (max-width: 900px) {
+  #universes {
+    --u-base: calc(var(--gap) + 113px);
+  }
+  #universes .u-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #universes .u-actions button {
+    padding: 0 9px;
+  }
+  #universes [data-do="exit"] span {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  #universes {
+    --u-top: 106px;
+    --u-base: 119px;
+  }
+  #universes [data-do="exit"] span {
+    display: inline;
+    font-size: 12px;
+  }
+  #universes [data-do="worlds"] {
+    gap: 7px;
+    padding: 0 7px;
+    height: 41px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  #universes strong {
+    font-size: 18px;
+  }
+  #universes [data-do="worlds"] small {
+    font-size: 8px;
+  }
+  #universes .u-top {
+    flex-direction: column;
+    gap: 6px;
+  }
+  #universes .u-title {
+    width: 100%;
+  }
+  #universes .u-top .u-actions {
+    padding: 1px 3px;
+  }
+  #universes .u-actions button {
+    min-height: 34px;
+    font-size: 12px;
+  }
+  #universes .u-bottom {
+    gap: 6px;
+  }
+  #universes .u-bottom button {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  #universes .u-bottom .u-controls {
+    width: 100%;
+  }
+  #universes .u-controls label {
+    padding-left: 4px;
+    gap: 2px;
+    font-size: 11px;
+  }
+  #universes [type="number"] {
+    width: 51px;
+    font-size: 13px;
+  }
+  #universes .u-controls [data-do="dice"] {
+    padding: 0 6px;
+    margin-right: 2px;
+  }
+  #universes .u-controls input[type="range"] {
+    width: 0;
+    min-width: 28px;
+    flex: 1;
+    margin: 0 6px;
+  }
+  #universes .u-controls output {
+    font-size: 12px;
+    width: 34px;
+  }
+  #universes .u-zoom {
+    bottom: 65px;
+  }
+  #universes .u-follow,
+  #universes .u-tool,
+  #universes .u-link {
+    left: var(--gap);
+    transform: none;
+    max-width: calc(100% - 75px);
+  }
+  #universes .u-panel {
+    padding: 8px;
+  }
+  #universes .u-panel small {
+    font-size: 11.5px;
+  }
+  #universes .u-grid button {
+    padding: 8px;
+  }
+}
+@media (max-height: 510px) {
+  #universes .u-panel,
+  #universes :is(#u-places, #u-clock, #u-worlds) {
+    top: 8px;
+    bottom: auto;
+    max-height: calc(100% - 16px);
+  }
+}
+@media (max-width: 375px) {
+  #universes [data-do="exit"] span {
+    display: none;
+  }
+}

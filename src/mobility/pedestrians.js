@@ -1,3 +1,4 @@
+import { world, isEvent } from "../experiences/calendar.js";
 import { busLayer, clamp, cosine, scene, sine, viewport } from "../core/viewport.js";
 import { highEnoughToSee, localGroups, visibleBox } from "../tiles/metropolis.js";
 import { pathInView, prepareStreetPath, streetPoint } from "./road-vehicles.js";
@@ -108,6 +109,15 @@ function paintWalker(p, angle, seed, step, bike, shopping = false) {
   ctx.beginPath();
   ctx.ellipse(bike ? 0.2 : 0, bike ? -2.12 : -1.98, 0.24, 0.11, 0, 0, Math.PI * 2);
   ctx.fill();
+  if (world.rain && !bike) {
+    ctx.fillStyle = shirt;
+    ctx.beginPath();
+    ctx.ellipse(0, -2.28, 0.87, 0.54, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fff7da";
+    ctx.lineWidth = 0.08;
+    ctx.stroke();
+  }
   ctx.restore();
 }
 function animateFootTraffic() {
@@ -115,6 +125,7 @@ function animateFootTraffic() {
   const z = viewport.camera.z;
   if (!pedestrianState.streetLifeVisible || z < 0.56) return;
   for (const tr of walkersInView) {
+    if ((world.minutes < 300 || isEvent("madrugada")) && tr.seed % 4 !== 0) continue;
     const shopping = tr.activity === 2;
     const count = tr.bike ? 1 : Math.min(5, Math.ceil(tr.total / 54) + Number(shopping));
     for (let i = 0; i < count; i++) {
@@ -144,7 +155,7 @@ function animateFootTraffic() {
     }
   }
   const [cx, cy] = pathLife.plaza;
-  if (z < 1.05 || !areaOnScreen(pathLife.plaza, 40)) return;
+  if (world.event?.id === "campanas" || z < 1.05 || !areaOnScreen(pathLife.plaza, 40)) return;
   for (let i = 0; i < 11; i++) {
     const t = (elapsed + i * 0.3) % 33,
       air = t < 6 ? Math.sin((Math.PI * t) / 6) : 0,

@@ -12,6 +12,8 @@ here = Path(__file__).resolve().parent
 output = here.parents[1] / "zones/centro-historico/mosaicos/profundidad.bin"
 with gzip.open(here / "geometria.json.gz", "rt") as source:
     scene = json.load(source)
+with gzip.open(here / "complemento.json.gz", "rt") as source:
+    scene["buildings"].extend(json.load(source))
 scale, left, top = 1.5, -1620, -980
 field = np.zeros((2940, 5040), "uint8")
 cosine, sine = math.cos(math.radians(-43)), math.sin(math.radians(-43))

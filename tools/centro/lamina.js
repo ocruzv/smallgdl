@@ -1,3 +1,4 @@
+import { addRoofRelief } from "../../src/render/roofs.js";
 import { frontageIndex, neighbourhoodFront } from "../../src/places/barrios-centro.js";
 import { cosine, sine, tilt, rise, plane } from "../../src/core/projection.js";
 import {
@@ -6,7 +7,6 @@ import {
   paintPlatform,
   paintHidalgoDeck,
   streetWall,
-  addRoofRelief,
   pavePlazas,
 } from "./primer-cuadro.js";
 
@@ -327,12 +327,8 @@ function paintBuilding(model) {
     }
   }
   city.beginPath();
-  for (const ring of [...outer, ...inner])
-    path(
-      city,
-      ring.map((p) => cameraPoint(p, h)),
-      true,
-    );
+  const area = [...outer, ...inner].map((ring) => ring.map((p) => cameraPoint(p, h)));
+  for (const ring of area) path(city, ring, true);
   roofPattern.setTransform(worldImageMatrix(h));
   city.save();
   city.fillStyle = roofPattern;
@@ -348,7 +344,7 @@ function paintBuilding(model) {
         segment(city, pts[i], pts[i + 1], "rgba(249,232,203,.68)", 0.52 * camera.z);
     }
   }
-  if (strength) addRoofRelief(city, model, cameraPoint, camera.z);
+  if (strength) addRoofRelief(city, model, cameraPoint, camera.z, area);
 }
 function paintTree({ point, seed, radius }) {
   const [x, y] = cameraPoint(point),

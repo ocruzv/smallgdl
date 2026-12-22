@@ -16,7 +16,7 @@ for tile in json.loads((plates / "indice.json").read_text())["tiles"]:
     encoded = BytesIO()
     with Image.open(source) as image:
         image.save(
-            encoded, "AVIF", quality=68, speed=5, subsampling="4:2:0", max_threads=4
+            encoded, "AVIF", quality=61, speed=5, subsampling="4:2:0", max_threads=4
         )
     data = encoded.getvalue()
     if len(data) < source.stat().st_size * 0.85:

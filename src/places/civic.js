@@ -1,6 +1,9 @@
+import { readManifest } from "../data/resources.js";
+import { queueRedraw } from "../core/navigation.js";
 import coverage from "../../data/coverage.json" with { type: "json" };
 import { clamp, frame, length, plane, rise, scene, tilt, viewport } from "../core/viewport.js";
 import {
+  highEnoughToSee,
   inRing,
   localGroups,
   inversePlane,
@@ -106,6 +109,15 @@ function foldStationName(n) {
 function overlapsView(box, view) {
   return box[0] <= view[2] && box[2] >= view[0] && box[1] <= view[3] && box[3] >= view[1];
 }
+function visibleStation(o, z) {
+  if (!transitState.showStops) return false;
+  if (o.station.k !== "access" || z < 0.92 || transitState.networkWide || viewport.baking) return true;
+  // Historic stairs are drawn after the flat plate. Hide the object and its hit
+  // target together if a closer building covers the entrance canopy.
+  const [x, y] = o.p;
+  if (x < min[0] || x > max[0] || y < min[1] || y > max[1]) return true;
+  return highEnoughToSee(o.p, o.station.glass ? 3.74 : 2.28);
+}
 function civicView() {
   const v = visibleBox(120),
     z = viewport.camera.z;
@@ -116,7 +128,7 @@ function civicView() {
   physicalObjects =
     z < 0.19
       ? []
-      : allCivicObjects.filter((o) => overlapsView(o.b, v) && (o.type !== "station" || transitState.showStops));
+      : allCivicObjects.filter((o) => overlapsView(o.b, v) && (o.type !== "station" || visibleStation(o, z)));
   nearStations = physicalObjects.filter((o) => o.type === "station");
 }
 function civicPhoto(ctx, s) {
@@ -176,11 +188,37 @@ function courtLines(d) {
   ctx.stroke();
   ctx.restore();
 }
+function prepareDetail(d) {
+  if (d.r) d.path = ringPath(d.r);
+  if (d.k === "path") {
+    d.path = new Path2D();
+    for (const pts of d.l) {
+      d.path.moveTo(...pts[0]);
+      for (let j = 1; j < pts.length; j++) d.path.lineTo(...pts[j]);
+    }
+  }
+}
+const gardens = new Set();
+function loadGarden(key) {
+  if (!key || gardens.has(key) || viewport.fastTransit) return;
+  gardens.add(key);
+  readManifest(civic.details[key])
+    .then((rows) => {
+      for (const [id, details] of rows) {
+        const site = sitesById.get(id);
+        for (const d of details) prepareDetail(d);
+        site.d.push(...details);
+      }
+      queueRedraw();
+    })
+    .catch(() => setTimeout(() => gardens.delete(key), 4000));
+}
 function drawCivicGround() {
   if (viewport.camera.z < 0.16) return;
   viewport.city.save();
   groundTransform(viewport.city);
   for (const s of nearSites) {
+    loadGarden(s.detail);
     if (
       (!s.r.length && !s.d.length) ||
       (s.k === "mall" && !civic.photos[s.id] && !s.d.some((d) => d.k === "parking"))
@@ -193,7 +231,13 @@ function drawCivicGround() {
     const illustrated = s.id === "centro-sur";
     const hasPhoto = !illustrated && civicPhoto(viewport.city, s);
     const tone =
-      s.k === "square" ? "#cebb973c" : s.k === "mall" ? (illustrated ? "#b7ad94c7" : "#bdab8b12") : "#89a76751";
+      s.k === "square"
+        ? "#cebb973c"
+        : s.k === "mall"
+          ? illustrated
+            ? "#b7ad94c7"
+            : "#bdab8b12"
+          : "#89a76751";
     viewport.city.fillStyle = hasPhoto ? "#e4dcb018" : tone;
     viewport.city.fill(s.path, "evenodd");
     const features = s.d;
@@ -975,6 +1019,9 @@ function civicNames() {
   const entries = [];
   for (const s of nearSites) {
     const marked = s === civicState.civicFocus;
+    const selected = scene.metroPlaces[viewport.selected];
+    if (!marked && selected && length(s.p, selected.point) < (viewport.selected === "jalisco" ? 125 : 42))
+      continue;
     if (
       !marked &&
       ((!s.star && z < 1.0) || (s.k === "square" && z < 1.7) || (s.k === "park" && !s.star && z < 1.35))
@@ -1127,17 +1174,11 @@ export function initCivicState() {
   civicState.civicFocus = null;
   civicState.stationFocus = null;
   for (const s of civicSites) {
+    if (s.id === "r15777069") s.n = "Rotonda de los Jaliscienses Ilustres";
     s.path = ringPath(s.r);
     s.box = boxOf(s.r, s.p);
     for (const d of s.d) {
-      if (d.r) d.path = ringPath(d.r);
-      if (d.k === "path") {
-        d.path = new Path2D();
-        for (const pts of d.l) {
-          d.path.moveTo(...pts[0]);
-          for (let j = 1; j < pts.length; j++) d.path.lineTo(...pts[j]);
-        }
-      }
+      prepareDetail(d);
       if (d.k === "hall") {
         const p = d.f.slice(0, 2);
         allCivicObjects.push({

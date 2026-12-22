@@ -10,6 +10,7 @@ await stat(join(root, "index.html"));
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".avif": "image/avif",
   ".webp": "image/webp",
   ".png": "image/png",
   ".jpg": "image/jpeg",

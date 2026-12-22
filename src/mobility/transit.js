@@ -1,3 +1,4 @@
+import { world } from "../experiences/calendar.js";
 import { paintValley } from "../tiles/valley-ground.js";
 import { plazaDeck } from "../places/plaza-tapatia.js";
 import {
@@ -121,6 +122,10 @@ function drawOuterGround() {
       drawTrackBeds();
   }
 }
+// At street scale only an explicit network view shows what is below ground.
+function showTunnels(group, z) {
+  return z < 0.92 || transitState.networkWide || transitState.chosenGroup === group;
+}
 function drawNetwork() {
   const z = viewport.camera.z;
   transitState.stationHits = [];
@@ -157,6 +162,7 @@ function drawNetwork() {
       viewport.city.clip(clip, "evenodd");
     }
     for (const kind of ["s", "v", "u"]) {
+      if (kind === "u" && !showTunnels(group, z)) continue;
       if (near && railGroup && kind !== "u") continue;
       const path = masked && kind === "s" ? masked : shapes[kind];
       viewport.city.setLineDash(kind === "u" ? [Math.max(4, 4 / z), Math.max(3, 2.7 / z)] : []);
@@ -200,7 +206,9 @@ function drawNetwork() {
   viewport.city.restore();
 }
 function transitPosition(t, slot) {
-  const time = (elapsed + t.phase + (slot * t.duration) / t.count) % t.duration;
+  const event = world.event;
+  const delay = !t.rail && event?.id === "prisa" ? Math.max(0, elapsed - event.start) * 0.82 : 0;
+  const time = (Math.max(0, elapsed - delay) + t.phase + (slot * t.duration) / t.count) % t.duration;
   const a = t.table;
   let lo = 0,
     hi = a.length - 1;
@@ -331,6 +339,7 @@ function drawTransitVehicles() {
     if (!pathInView(t, 120)) continue;
     for (let j = 0; j < t.count; j++) {
       const v = transitPosition(t, j);
+      if (v.kind === "u" && !showTunnels(t.group, z)) continue;
       if (!t.rail) {
         alignBus(v);
         if (pedestrianState.streetLifeVisible && z > 0.95) collectExchange(v);
@@ -348,7 +357,6 @@ function drawTransitVehicles() {
       lift = v.kind === "v" ? 7 : 0;
     const [x, y] = cameraPoint(v.p, lift + (underground ? 0 : 2.5));
     if (x < -30 || x > viewport.width + 30 || y < -30 || y > viewport.height + 30) continue;
-    if (t.group === "MC" && underground && z > 0.5) continue;
     if (!underground && z > 0.62 && !highEnoughToSee(v.p, lift + 3.7)) continue;
     if (z < 0.47 || underground) {
       const angle = Math.atan2(

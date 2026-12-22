@@ -1,3 +1,4 @@
+import { world } from "../experiences/calendar.js";
 import { plazaDeck } from "../places/plaza-tapatia.js";
 import { clamp, length, lerp, plane, scene, viewport } from "../core/viewport.js";
 import { inRing, outlineBounds, visibleBox } from "../tiles/metropolis.js";
@@ -147,10 +148,20 @@ function matuteTowers() {
       continue;
     }
     if (part.close && z < 2.5) continue;
-    const shape = z < 0.85 && part.distant ? part.distant : z < 1.85 && part.medium ? part.medium : part.shape;
-    viewport.city.strokeStyle = part.color;
+    const shape =
+      z < 0.85 && part.distant ? part.distant : z < 1.85 && part.medium ? part.medium : part.shape;
+    const lit = part.cable && world.event?.id === "puente";
+    viewport.city.strokeStyle = lit
+      ? ["#ff6b55", "#56ffff", "#da86ff", "#ffe076"][world.event.option]
+      : part.color;
+    if (lit) {
+      viewport.city.shadowBlur = 6;
+      viewport.city.shadowColor = viewport.city.strokeStyle;
+    }
     viewport.city.lineWidth = Math.max(part.width, part.min / z);
+    if (lit) viewport.city.lineWidth = Math.max(0.55, 1 / z);
     viewport.city.stroke(shape);
+    if (lit) viewport.city.shadowBlur = 0;
   }
   viewport.city.restore();
 }
@@ -326,6 +337,7 @@ export function initCrossingState() {
         }
       }
       parts.push({
+        cable: true,
         shape: full,
         medium,
         distant,

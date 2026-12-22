@@ -37,7 +37,8 @@ export function neighbourhoodFront(index, point, seed, height, use) {
 
 // The wall coordinate system uses true metres. Only the ground storey receives a storefront.
 export function paintNeighbourhoodFront(ctx, sheet, style, metres, height, seed) {
-  if (!sheet?.naturalWidth || metres < 2 || height < 2) return false;
+  if (!sheet?.naturalWidth) return !!sheet && !sheet.complete;
+  if (metres < 2 || height < 2) return false;
   const w = sheet.width / 4,
     h = sheet.height / 3;
   const bays = Math.min(12, Math.max(1, Math.round(metres / (height < 6 ? 8.5 : 11))));
@@ -93,7 +94,8 @@ export function coloniaMaterial(style, use, height, metres, seed) {
   return null;
 }
 export function paintColoniaFront(ctx, sheet, cell, metres, height, seed) {
-  if (!sheet?.naturalWidth || metres < 2) return false;
+  if (!sheet?.naturalWidth) return !!sheet && !sheet.complete;
+  if (metres < 2) return false;
   const w = sheet.width / 4,
     h = sheet.height / 2;
   const bays = Math.min(16, Math.max(1, Math.round(metres / (cell >= 5 && cell <= 6 ? 18 : 10))));

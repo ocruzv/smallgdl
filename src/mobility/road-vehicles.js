@@ -1,3 +1,5 @@
+import { world, isEvent } from "../experiences/calendar.js";
+import { onCycleRoute } from "../experiences/fiestas.js";
 import { busLayer, clamp, length, lerp, plane, rise, tilt, viewport } from "../core/viewport.js";
 import {
   centerDepth,
@@ -168,7 +170,7 @@ function pathInView(track, overhang = 28) {
 }
 function fetchCarsForView() {
   tileState.visibleCars = [];
-  if (viewport.camera.z < 0.31) return;
+  if (viewport.camera.z < 0.31 || !pedestrianState.carsVisible) return;
   const [l, b, r, t] = visibleBox(585);
   for (let i = Math.floor(l / 512); i <= Math.floor(r / 512); i++)
     for (let j = Math.floor(b / 512); j <= Math.floor(t / 512); j++) {
@@ -475,6 +477,10 @@ function drawCalandria(p, angle, seed) {
   busLayer.drawImage(sprite, -w * 0.5, -h + w * 0.14, w, h);
   busLayer.restore();
 }
+export function carriageDistance(tr, i, j) {
+  const n = i === 0 ? 5 : 2;
+  return (elapsed * 2.65 + (j / n + 0.007) * tr.total) % tr.total;
+}
 function animateStreets() {
   tileState.movingHits = [];
   const z = viewport.camera.z;
@@ -487,6 +493,7 @@ function animateStreets() {
     if (alpha < 0.01 || !areaOnScreen(p, 24 + 24 / z)) return;
     const car = kind === "car",
       lift = car ? trafficLevel(p, angle) : 0;
+    if (car && isEvent("via") && onCycleRoute(p)) return;
     if (lift < 0 || (car && !traffic && carIsInQueue(p, angle))) return;
     if (
       traffic &&
@@ -515,16 +522,17 @@ function animateStreets() {
   }
   if (pedestrianState.carsVisible)
     for (const tr of tileState.visibleCars) {
+      if ((isEvent("madrugada") || world.minutes < 300) && tr.seed % 5) continue;
       const d = (elapsed * (5.2 + (tr.seed % 7) * 0.8) + ((tr.seed * 0.61803399) % 1) * tr.total) % tr.total;
       add(tr, d, "car", tr.seed, clamp(Math.min(d, tr.total - d) / 12, 0, 1));
     }
-  if (pedestrianState.carsVisible) collectQueuedCars(add);
+  if (pedestrianState.carsVisible && !isEvent("madrugada") && world.minutes >= 300) collectQueuedCars(add);
   for (const [i, tr] of carriageRoutes.entries()) {
     const n = i === 0 ? 5 : 2;
     for (let j = 0; j < n; j++)
       add(
         tr,
-        (elapsed * 2.65 + (j / n + 0.007) * tr.total) % tr.total,
+        carriageDistance(tr, i, j),
         "calandria",
         i + j,
         1,

@@ -26,7 +26,7 @@ function universityImage(key) {
   return full.naturalWidth ? full : thumb;
 }
 function placeInView(key, p) {
-  if (!metro.plates[key] || (!p.university && !p.mappedVenue)) return areaOnScreen(p.point, 240);
+  if (!metro.plates[key]) return areaOnScreen(p.point, 240);
   const [u, v, w, h] = metro.plates[key],
     halfW = viewport.width / (2 * viewport.camera.z),
     halfH = viewport.height / (2 * viewport.camera.z);

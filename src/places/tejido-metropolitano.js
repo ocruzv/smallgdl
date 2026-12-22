@@ -21,7 +21,7 @@ export function drawMetropolitanWall(ctx, m, front, width, h, seed, art) {
   else if (style !== 0 && style !== 1 && style !== 2) return false;
   if (style === undefined) return false;
   const sheet = art["fachadas-metropolitanas"];
-  if (!sheet?.naturalWidth) return false;
+  if (!sheet?.naturalWidth) return !!sheet && !sheet.complete;
   const cols = Math.min(24, Math.max(1, Math.round(width / bayWidth[style]))),
     rows = Math.min(24, Math.max(1, Math.round(h / bayHeight[style])));
   const sw = sheet.width / 4,

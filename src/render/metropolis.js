@@ -5,6 +5,7 @@ import {
   metro,
   metroCell,
   metroCells,
+  requestPhoto,
   metroClip,
   placeRaster,
   pointsAt,
@@ -12,6 +13,7 @@ import {
   tileState,
   visibleBox,
 } from "../tiles/metropolis.js";
+import { visibleGround } from "../core/projection.js";
 import { clamp, plane, scene, viewport } from "../core/viewport.js";
 import { touchesOuterGround } from "../places/overlays.js";
 import { drawPanoramaTiles } from "./panorama.js";
@@ -44,9 +46,9 @@ function regionalBase() {
     pointBox = visibleBox(),
     cull = visibleBox(240);
   const close = z >= 0.92 && !viewport.fastTransit;
-  const heroes = Object.entries(scene.metroPlaces).filter(
-    ([key, p]) => metro.plates[key] && placeInView(key, p),
-  );
+  const heroes = viewport.fastTransit
+    ? []
+    : Object.entries(scene.metroPlaces).filter(([key, p]) => metro.plates[key] && placeInView(key, p));
   const isCore =
     pointBox[0] > min[0] + 8 &&
     pointBox[1] > min[1] + 8 &&
@@ -64,7 +66,7 @@ function regionalBase() {
     metroClip(viewport.city);
     placeRaster(base, [-10680, -6730, 5368 / 0.256, 3540 / 0.256]);
     viewport.city.restore();
-    if (!isCore) {
+    if (!isCore && !viewport.fastTransit) {
       drawPanoramaTiles("valley");
       if (outer) drawPanoramaTiles("outer");
       viewport.city.save();
@@ -79,7 +81,11 @@ function regionalBase() {
     for (let i = Math.floor(cull[0] / 512); i <= Math.floor(cull[2] / 512); i++)
       for (let j = Math.floor(cull[1] / 512); j <= Math.floor(cull[3] / 512); j++) {
         const c = metroCell(i, j);
-        if (c) cells.push(c);
+        if (c) {
+          if (visibleGround(i, j, pointBox, viewport.camera, viewport.width, viewport.height))
+            requestPhoto(c);
+          cells.push(c);
+        }
       }
   }
   if (!close) {
@@ -155,7 +161,11 @@ function regionalBase() {
         for (const [x, y, size] of c.trees)
           if (
             areaOnScreen([x, y], 20) &&
-            !heroes.some(([key, p]) => p.bakedTrees && replacedByLandmark(key, p, [x, y]))
+            !heroes.some(
+              ([key, p]) =>
+                (p.bakedTrees || key === "minerva" || key === "jalisco" || key === "estadio-akron") &&
+                replacedByLandmark(key, p, [x, y]),
+            )
           )
             objects.push({
               pt: [x, y],
@@ -236,38 +246,4 @@ function regionalBase() {
         tileState.roadGeometryRevision++;
       }
 }
-function renderMetroRoute() {
-  const z = viewport.camera.z;
-  viewport.city.lineCap = "round";
-  viewport.city.lineJoin = "round";
-  for (const [color, weight] of [
-    ["#f4e2bf", 5.9],
-    ["#aa4936", 3.2],
-  ])
-    for (const r of scene.routes) {
-      const [a, b] = scene.tunnel[r.direction];
-      viewport.city.beginPath();
-      path(viewport.city, pointsAt(r.points.slice(0, a + 1)));
-      path(viewport.city, pointsAt(r.points.slice(b)));
-      viewport.city.strokeStyle = color;
-      viewport.city.lineWidth = Math.max(weight * z, weight * 0.3);
-      viewport.city.stroke();
-    }
-  if (z > 0.32)
-    for (const st of scene.stops) {
-      const [x, y] = cameraPoint(st.point);
-      viewport.city.beginPath();
-      viewport.city.arc(x, y, Math.max(2, z * 3.3), 0, Math.PI * 2);
-      viewport.city.fillStyle = "#f9eed4";
-      viewport.city.fill();
-      viewport.city.strokeStyle = "#a8503a";
-      viewport.city.lineWidth = Math.max(0.8, z);
-      viewport.city.stroke();
-    }
-}
-
-// In the painted Centro each depth texel gives the foreground silhouette's
-// ground contact, in half projected metres below that texel. Compare that
-// contact with the car's ground plane independently for each part of the body.
-
 export { regionalBase };
